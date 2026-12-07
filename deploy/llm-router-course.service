@@ -1,0 +1,22 @@
+[Unit]
+Description=CPS3740 LLM Router
+Requires=mysql.service
+After=mysql.service network-online.target
+
+[Service]
+Type=simple
+User=llm-router-course
+Group=llm-router-course
+WorkingDirectory=/opt/llm-router-course
+EnvironmentFile=/etc/llm-router-course.env
+Environment=PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+ExecStart=/opt/llm-router-course/.venv/bin/uvicorn config.asgi:application --host 127.0.0.1 --port 8800 --no-proxy-headers --no-access-log
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=-/var/lib/llm-router-course
+
+[Install]
+WantedBy=multi-user.target

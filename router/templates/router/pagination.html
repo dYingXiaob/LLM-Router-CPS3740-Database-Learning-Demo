@@ -1,0 +1,10 @@
+<div class="pagination">
+    <span>共 {{ page.paginator.count }} 条记录</span>
+    {% if page.has_other_pages %}
+    <nav aria-label="分页">
+        {% if page.has_previous %}<a href="?{{ query }}{% if query %}&amp;{% endif %}page={{ page.previous_page_number }}">上一页</a>{% endif %}
+        <span>第 {{ page.number }} / {{ page.paginator.num_pages }} 页</span>
+        {% if page.has_next %}<a href="?{{ query }}{% if query %}&amp;{% endif %}page={{ page.next_page_number }}">下一页</a>{% endif %}
+    </nav>
+    {% endif %}
+</div>

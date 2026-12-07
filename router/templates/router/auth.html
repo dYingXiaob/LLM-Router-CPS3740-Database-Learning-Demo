@@ -1,0 +1,16 @@
+{% extends "router/base.html" %}
+{% block title %}{% if registering %}注册{% else %}登录{% endif %} · LLM Router{% endblock %}
+{% block anonymous %}
+<main class="auth">
+    <a class="brand" href="{% url 'home' %}"><span class="brand-mark" aria-hidden="true"></span><span>LLM Router<small>CPS3740 数据库项目</small></span></a>
+    <section class="panel auth-card">
+        <h1>{% if registering %}创建账号{% else %}登录工作台{% endif %}</h1>
+        <form method="post" class="stack-form">
+            {% csrf_token %}
+            {{ form.as_div }}
+            <button class="button primary" type="submit">{% if registering %}注册并登录{% else %}登录{% endif %}</button>
+        </form>
+        <p class="muted">{% if registering %}已有账号？ <a href="{% url 'login' %}">登录</a>{% else %}首次使用？ <a href="{% url 'register' %}">注册账号</a>{% endif %}</p>
+    </section>
+</main>
+{% endblock %}

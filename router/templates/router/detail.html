@@ -1,0 +1,18 @@
+{% extends "router/base.html" %}
+{% block title %}{{ entity.singular }}详情 · LLM Router{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'entity' section %}">← {{ entity.title }}</a>
+<div class="page-head"><h1>{{ entity.singular }}详情</h1>
+    {% if request.user.is_staff and entity.edit_form %}
+    <a class="button" href="{% url 'entity' section %}?mode=edit&amp;pk={{ record.pk }}#record-{{ record.pk }}">编辑记录</a>
+    {% endif %}
+</div>
+<section class="panel detail">
+    <dl>{% for label, value in rows %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl>
+    {% if section == 'logs' %}
+    <div class="detail-foot">{% if bill %}<a href="{% url 'detail' 'bills' bill.pk %}">查看对应账单 →</a>{% else %}<span class="muted">暂无账单</span>{% endif %}</div>
+    {% elif section == 'bills' %}
+    <div class="detail-foot"><a href="{% url 'detail' 'logs' record.log_id %}">查看对应调用 →</a></div>
+    {% endif %}
+</section>
+{% endblock %}

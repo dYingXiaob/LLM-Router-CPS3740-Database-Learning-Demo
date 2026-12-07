@@ -1,0 +1,6 @@
+Django>=5.2,<5.3
+httpx>=0.28,<0.29
+mysqlclient>=2.2,<3
+uvicorn>=0.35,<1
+whitenoise>=6.10,<7
+PyJWT[crypto]>=2.10,<3

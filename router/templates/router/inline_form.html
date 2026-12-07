@@ -1,0 +1,15 @@
+<form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="{{ mode }}">
+    {% if editing %}<input type="hidden" name="pk" value="{{ editing.pk }}">{% endif %}
+    {{ edit_form.non_field_errors }}
+    <div class="inline-fields">
+        {% for field in edit_form %}
+        <div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+        {% endfor %}
+    </div>
+    <div class="inline-actions">
+        <button class="button primary" type="submit">{% if mode == 'create' and section == 'keys' %}签发{% else %}保存{% endif %}</button>
+        <a class="button quiet" href="?{{ query }}">取消</a>
+    </div>
+</form>

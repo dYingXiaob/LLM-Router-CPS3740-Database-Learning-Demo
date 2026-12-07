@@ -1,0 +1,13 @@
+# Save as ~/.codex/llm-router.config.toml, then use --profile llm-router.
+model = "gpt-6.2-sol"
+model_provider = "llm_router"
+
+[model_providers.llm_router]
+name = "LLM Router"
+base_url = "https://foxtrot.priestamiya.xyz:8443/v1"
+env_key = "ROUTER_API_KEY"
+wire_api = "responses"
+requires_openai_auth = false
+supports_websockets = false
+request_max_retries = 0
+stream_max_retries = 0

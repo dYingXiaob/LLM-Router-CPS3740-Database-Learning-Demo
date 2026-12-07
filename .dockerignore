@@ -1,0 +1,10 @@
+*
+!Dockerfile
+!requirements.txt
+!manage.py
+!config/
+!config/**
+!router/
+!router/**
+**/__pycache__
+**/*.pyc

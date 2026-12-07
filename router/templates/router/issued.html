@@ -1,0 +1,13 @@
+{% extends "router/base.html" %}
+{% block title %}密钥已签发 · LLM Router{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'entity' 'keys' %}">← API 密钥</a>
+<div class="page-head"><h1>密钥已签发</h1></div>
+<section class="panel detail secret-panel">
+    <h2>{{ key.name }}</h2>
+    <p class="muted">请现在复制密钥。离开此页面后，控制台只会显示密钥前缀。</p>
+    <label for="secret">API 密钥</label>
+    <input class="secret" id="secret" type="text" value="{{ secret }}" readonly spellcheck="false" autocomplete="off">
+    <a class="button primary" href="{% url 'entity' 'keys' %}">返回密钥列表</a>
+</section>
+{% endblock %}
