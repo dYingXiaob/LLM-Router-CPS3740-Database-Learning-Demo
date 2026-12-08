@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
@@ -10,12 +11,14 @@ from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
 from django.db.models import Count, F, ProtectedError, Q, Sum
-from django.http import Http404
+from django.http import Http404, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext, gettext_lazy as _
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_http_methods, require_POST
+from django.views.i18n import set_language
 
 from . import forms
 from .gateway import issue_key
@@ -35,27 +38,50 @@ class Entity:
 
 
 ENTITIES = {
-    "logs": Entity("访问日志", "调用记录", AccessLog, (
-        "请求编号", "用户", "模型", "来源", "状态", "Token 入 / 出", "输入费用", "输出费用", "总费用", "耗时", "请求时间",
-    ), right_aligned_columns=(7, 8, 9)),
-    "bills": Entity("模拟账单", "模拟账单", Bill, (
-        "请求编号", "用户", "模型", "来源", "Token 入 / 出", "模拟金额 (USD)", "结算时间",
-    ), right_aligned_columns=(6,)),
-    "users": Entity("用户", "用户", User, ("用户名", "角色", "状态", "注册时间"),
-                    ("username",), forms.AdminUserCreationForm, forms.UserEditForm),
-    "models": Entity("模型", "模型", Model, ("模型标识", "状态", "输入费率 / 百万", "输出费率 / 百万"),
-                     ("slug",), forms.ModelForm, forms.ModelForm, right_aligned_columns=(3, 4)),
-    "upstreams": Entity("上游账号", "上游账号", Upstream, ("上游名称", "类型", "状态", "模拟场景", "凭证变量"),
-                        ("name",), forms.UpstreamForm, forms.UpstreamForm),
-    "keys": Entity("API 密钥", "API 密钥", ApiKey, ("名称", "用户", "显示前缀", "状态", "签发时间"),
-                   ("name", "prefix", "user__username"), forms.KeyCreationForm, forms.KeyEditForm),
+    "logs": Entity(
+        _("Access logs"), _("Access log"), AccessLog,
+        (_("Request ID"), _("User"), _("Model"), _("Source"), _("Status"), _("Tokens in / out"),
+         _("Input cost"), _("Output cost"), _("Total cost"), _("Latency"), _("Requested at")),
+        right_aligned_columns=(7, 8, 9),
+    ),
+    "bills": Entity(
+        _("Simulated bills"), _("Simulated bill"), Bill,
+        (_("Request ID"), _("User"), _("Model"), _("Source"), _("Tokens in / out"),
+         _("Simulated amount (USD)"), _("Settled at")),
+        right_aligned_columns=(6,),
+    ),
+    "users": Entity(
+        _("Users"), _("User"), User, (_("Username"), _("Role"), _("Status"), _("Registered at")),
+        ("username",), forms.AdminUserCreationForm, forms.UserEditForm,
+    ),
+    "models": Entity(
+        _("Models"), _("Model"), Model, (_("Model ID"), _("Status"), _("Input rate / million"), _("Output rate / million")),
+        ("slug",), forms.ModelForm, forms.ModelForm, right_aligned_columns=(3, 4),
+    ),
+    "upstreams": Entity(
+        _("Upstream accounts"), _("Upstream account"), Upstream,
+        (_("Upstream name"), _("Type"), _("Status"), _("Mock scenario"), _("Credential variable")),
+        ("name",), forms.UpstreamForm, forms.UpstreamForm,
+    ),
+    "keys": Entity(
+        _("API keys"), _("API key"), ApiKey, (_("Name"), _("User"), _("Key prefix"), _("Status"), _("Issued at")),
+        ("name", "prefix", "user__username"), forms.KeyCreationForm, forms.KeyEditForm,
+    ),
 }
+
 
 ICONS = {
     "logs": "activity", "bills": "receipt", "users": "users", "models": "layers",
     "upstreams": "server", "keys": "key",
 }
-USAGE_TITLES = {"users": "用户用量", "models": "模型用量"}
+USAGE_TITLES = {"users": _("User Usage"), "models": _("Model Usage")}
+
+
+@require_POST
+def console_language(request):
+    if request.POST.get("language") not in dict(settings.LANGUAGES):
+        return HttpResponseBadRequest(gettext("Unsupported language."))
+    return set_language(request)
 
 
 class SignIn(LoginView):
@@ -76,7 +102,7 @@ def register(request):
         try:
             user = form.save()
         except IntegrityError:
-            form.add_error("username", "该用户名已被使用。")
+            form.add_error("username", gettext("This username is already in use."))
         else:
             login(request, user)
             return redirect("home")
@@ -149,11 +175,11 @@ def discard(record):
     try:
         with transaction.atomic():
             record.delete()
-        return "记录已删除。"
+        return gettext("Record deleted.")
     except (ProtectedError, IntegrityError):
         if isinstance(record, ApiKey):
             revoke(record)
-            return "密钥已撤销，历史调用已保留。"
+            return gettext("Key revoked. Its request history is preserved.")
         active_field = "is_active" if isinstance(record, User) else "enabled"
         setattr(record, active_field, False)
         fields = [active_field]
@@ -161,7 +187,7 @@ def discard(record):
             record.selected = None
             fields.append("selected")
         record.save(update_fields=fields)
-        return "记录已停用，历史关联已保留。"
+        return gettext("Record disabled. Its historical links are preserved.")
 
 
 def activate_upstream(pk):
@@ -175,6 +201,15 @@ def activate_upstream(pk):
         Upstream.objects.filter(selected=1).update(selected=None)
         Upstream.objects.filter(pk=pk).update(selected=1)
         return True
+
+
+def key_receipt(request, key, secret=None):
+    params = request.GET.copy()
+    params["issued"] = "1"
+    return render(request, "router/issued.html", {
+        "secret": secret, "key": key, "section": "keys", "nav": navigation(request.user),
+        "language_next": reverse("detail", args=["keys", key.pk], query=params),
+    })
 
 
 def mutation(request, section, entity, records, data=None):
@@ -198,9 +233,9 @@ def mutation(request, section, entity, records, data=None):
             raise Http404
         if action == "activate":
             if activate_upstream(int(pk)):
-                messages.success(request, "当前上游已切换。")
+                messages.success(request, gettext("Current upstream changed."))
             else:
-                messages.error(request, "停用的上游无法设为当前上游。")
+                messages.error(request, gettext("Enable this upstream before selecting it."))
             return None, None, redirect("entity", section=section)
         locked = records
         if data is not None:
@@ -208,10 +243,10 @@ def mutation(request, section, entity, records, data=None):
         record = get_object_or_404(locked, pk=pk)
     if action in {"remove", "revoke"}:
         if record == request.user:
-            messages.error(request, "请使用另一个管理员账号管理此账号。")
+            messages.error(request, gettext("Use another administrator account to manage this account."))
         elif action == "revoke":
             revoke(record)
-            messages.success(request, "密钥已撤销。")
+            messages.success(request, gettext("Key revoked."))
         elif data is not None:
             messages.success(request, discard(record))
         else:
@@ -229,15 +264,13 @@ def mutation(request, section, entity, records, data=None):
     if section == "users" and record == request.user and (
         not form.cleaned_data["is_active"] or form.cleaned_data["role"] != User.Role.ADMIN
     ):
-        form.add_error(None, "请使用另一个管理员账号更改此账号的角色或启用状态。")
+        form.add_error(None, gettext("Use another administrator account to change this account's role or active status."))
         return record, form, None
     try:
         with transaction.atomic():
             if action == "create" and section == "keys":
                 key, secret = issue_key(form.cleaned_data.get("user", request.user), form.cleaned_data["name"])
-                return record, form, render(request, "router/issued.html", {
-                    "secret": secret, "key": key, "nav": navigation(request.user), "section": section,
-                })
+                return record, form, key_receipt(request, key, secret)
             if action == "edit" and section == "keys" and form.cleaned_data["status"] == ApiKey.Status.REVOKED:
                 if form.instance.revoked_at is None:
                     form.instance.revoked_at = timezone.now()
@@ -245,9 +278,9 @@ def mutation(request, section, entity, records, data=None):
                 form.instance.selected = None
             form.save()
     except IntegrityError:
-        form.add_error(None, "记录与现有数据冲突，请检查后重试。")
+        form.add_error(None, gettext("This record conflicts with existing data. Check the values and try again."))
         return record, form, None
-    messages.success(request, "记录已保存。")
+    messages.success(request, gettext("Record saved."))
     return record, form, redirect("entity", section=section)
 
 
@@ -312,6 +345,8 @@ def usage_breakdown(logs, related_field, name_field, page_number):
 def detail(request, section, pk):
     entity = entity_for(request, section)
     record = get_object_or_404(records_for(request, section, entity), pk=pk)
+    if section == "keys" and request.GET.get("issued") == "1":
+        return key_receipt(request, record)
     groups = {
         "users": ("username", "role", "is_active", "created_at", "last_login"),
         "models": ("slug", "enabled", "input_rate", "output_rate"),
@@ -327,18 +362,18 @@ def detail(request, section, pk):
         display = getattr(record, f"get_{name}_display", None)
         value = display() if display else getattr(record, name)
         if value is None:
-            value = "未知" if name.endswith("tokens") else "—"
+            value = gettext("Unknown") if name.endswith("tokens") else "—"
         elif isinstance(value, bool):
-            value = "已启用" if value else "已停用"
+            value = gettext("Enabled") if value else gettext("Disabled")
         elif isinstance(value, datetime):
             value = timezone.localtime(value).strftime("%Y-%m-%d %H:%M:%S %Z")
         elif name == "log":
             value = value.request_id
-        label = {"user": "用户", "api_key": "API 密钥", "model": "模型", "upstream": "上游账号",
-                 "log": "请求编号", "last_login": "上次登录"}.get(name, field.verbose_name)
+        label = {"user": gettext("User"), "api_key": gettext("API key"), "model": gettext("Model"), "upstream": gettext("Upstream account"),
+                 "log": gettext("Request ID"), "last_login": gettext("Last login")}.get(name, field.verbose_name)
         rows.append((label, value))
     if section == "bills":
-        rows[1:1] = [("用户", record.log.user), ("模型", record.log.model), ("用量来源", record.log.get_source_display())]
+        rows[1:1] = [(gettext("User"), record.log.user), (gettext("Model"), record.log.model), (gettext("Usage source"), record.log.get_source_display())]
     bill = getattr(record, "bill", None) if section == "logs" else None
     context = {
         "section": section, "entity": entity, "rows": rows, "record": record,
@@ -346,14 +381,14 @@ def detail(request, section, pk):
     }
     if section == "users":
         context.update(
-            usage_section="models", usage_title="按模型统计用量", usage_label="模型",
+            usage_section="models", usage_title=gettext("Usage by model"), usage_label=gettext("Model"),
             usage_page=usage_breakdown(
                 AccessLog.objects.filter(user=record), "model_id", "model__slug", request.GET.get("page"),
             ),
         )
     elif section == "models":
         context.update(
-            usage_section="users", usage_title="按用户统计用量", usage_label="用户",
+            usage_section="users", usage_title=gettext("Usage by user"), usage_label=gettext("User"),
             usage_page=usage_breakdown(
                 AccessLog.objects.filter(model=record), "user_id", "user__username", request.GET.get("page"),
             ),

@@ -1,12 +1,14 @@
+{% load i18n %}
+{% translate "Unknown" as unknown %}
 <tr>
 {% if section == 'logs' %}
     <td><a class="code" href="{% url 'detail' section row.pk %}" title="{{ row.request_id }}">{{ row.request_id|stringformat:"s"|slice:":8" }}…</a></td>
     <td>{{ row.user }}</td><td>{{ row.model }}</td>
     <td><span class="pill {{ row.source }}">{{ row.get_source_display }}</span></td>
     <td><span class="pill {{ row.status }}"><i></i>{{ row.get_status_display }}</span></td>
-    <td class="number">{{ row.input_tokens|default_if_none:"未知" }} / {{ row.output_tokens|default_if_none:"未知" }}</td>
+    <td class="number">{{ row.input_tokens|default_if_none:unknown }} / {{ row.output_tokens|default_if_none:unknown }}</td>
     {% for cost in row.billed_costs %}
-    <td class="number align-right">{% if cost is None %}未知{% else %}${{ cost|floatformat:5 }}{% endif %}</td>
+    <td class="number align-right">{% if cost is None %}{% translate "Unknown" %}{% else %}${{ cost|floatformat:5 }}{% endif %}</td>
     {% endfor %}
     <td class="number">{% if row.elapsed_ms != None %}{{ row.elapsed_ms }} ms{% else %}—{% endif %}</td>
     <td class="number muted">{{ row.requested_at|date:"m-d H:i:s" }}</td>
@@ -27,7 +29,7 @@
     <td class="number align-right">${{ row.input_rate|floatformat:3 }}</td>
     <td class="number align-right">${{ row.output_rate|floatformat:3 }}</td>
 {% elif section == 'upstreams' %}
-    <td class="row-title">{{ row.name }} {% if row.selected %}<span class="pill success">当前</span>{% endif %}</td>
+    <td class="row-title">{{ row.name }} {% if row.selected %}<span class="pill success">{% translate "Current" %}</span>{% endif %}</td>
     <td><span class="pill {{ row.kind }}">{{ row.get_kind_display }}</span></td>
     <td>{% include "router/enabled.html" with enabled=row.enabled %}</td>
     <td>{% if row.kind == 'mock' %}{{ row.get_scenario_display }}{% else %}—{% endif %}</td>
@@ -39,18 +41,18 @@
     <td class="number muted">{{ row.created_at|date:"Y-m-d H:i" }}</td>
 {% endif %}
     <td class="row-actions">
-        <a href="{% url 'detail' section row.pk %}">详情</a>
+        <a href="{% url 'detail' section row.pk %}">{% translate "Details" %}</a>
         {% if request.user.is_staff and entity.edit_form %}
-        <a href="?{% if query %}{{ query }}&amp;{% endif %}mode=edit&amp;pk={{ row.pk }}#record-{{ row.pk }}">编辑</a>
-        <a class="remove" href="?{% if query %}{{ query }}&amp;{% endif %}mode=remove&amp;pk={{ row.pk }}#record-{{ row.pk }}">移除</a>
+        <a href="?{% if query %}{{ query }}&amp;{% endif %}mode=edit&amp;pk={{ row.pk }}#record-{{ row.pk }}">{% translate "Edit" %}</a>
+        <a class="remove" href="?{% if query %}{{ query }}&amp;{% endif %}mode=remove&amp;pk={{ row.pk }}#record-{{ row.pk }}">{% translate "Remove" %}</a>
         {% endif %}
         {% if section == 'upstreams' and row.enabled and not row.selected or section == 'keys' and row.status == 'active' %}
         <form method="post">
             {% csrf_token %}<input type="hidden" name="pk" value="{{ row.pk }}">
             {% if section == 'upstreams' %}
-            <button class="button text" type="submit" name="action" value="activate">设为当前</button>
+            <button class="button text" type="submit" name="action" value="activate">{% translate "Select upstream" %}</button>
             {% else %}
-            <button class="button text remove" type="submit" name="action" value="revoke">撤销</button>
+            <button class="button text remove" type="submit" name="action" value="revoke">{% translate "Revoke" %}</button>
             {% endif %}
         </form>
         {% endif %}

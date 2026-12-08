@@ -7,6 +7,7 @@ from django.contrib.auth.validators import UnicodeUsernameValidator
 from django.core.validators import RegexValidator
 from django.db import models
 from django.db.models import F, Q
+from django.utils.translation import gettext_lazy as _
 
 
 class UserManager(BaseUserManager):
@@ -22,20 +23,21 @@ class UserManager(BaseUserManager):
 
 class User(AbstractBaseUser):
     class Role(models.TextChoices):
-        USER = "user", "普通用户"
-        ADMIN = "admin", "管理员"
+        USER = "user", _("Standard user")
+        ADMIN = "admin", _("Administrator")
 
     username = models.CharField(
-        "用户名", max_length=150, unique=True, validators=[UnicodeUsernameValidator()],
+        _("Username"), max_length=150, unique=True, validators=[UnicodeUsernameValidator()],
     )
-    role = models.CharField("角色", max_length=10, choices=Role, default=Role.USER)
-    is_active = models.BooleanField("已启用", default=True)
-    created_at = models.DateTimeField("注册时间", auto_now_add=True)
+    role = models.CharField(_("Role"), max_length=10, choices=Role, default=Role.USER)
+    is_active = models.BooleanField(_("Enabled"), default=True)
+    created_at = models.DateTimeField(_("Registered at"), auto_now_add=True)
     USERNAME_FIELD = "username"
     objects = UserManager()
 
     class Meta:
         db_table = "router_users"
+        verbose_name = _("User")
         constraints = [
             models.CheckConstraint(condition=Q(role__in=["user", "admin"]), name="user_valid_role"),
             models.CheckConstraint(condition=~Q(username=""), name="user_username_nonempty"),
@@ -51,15 +53,16 @@ class User(AbstractBaseUser):
 
 class Model(models.Model):
     slug = models.CharField(
-        "模型标识", max_length=100, unique=True,
-        validators=[RegexValidator(r"\A[A-Za-z0-9][A-Za-z0-9._:-]*\Z", "请输入有效的模型标识。")],
+        _("Model ID"), max_length=100, unique=True,
+        validators=[RegexValidator(r"\A[A-Za-z0-9][A-Za-z0-9._:-]*\Z", _("Enter a valid model ID."))],
     )
-    enabled = models.BooleanField("已启用", default=True)
-    input_rate = models.DecimalField("输入费率 / 百万 Token", max_digits=12, decimal_places=6)
-    output_rate = models.DecimalField("输出费率 / 百万 Token", max_digits=12, decimal_places=6)
+    enabled = models.BooleanField(_("Enabled"), default=True)
+    input_rate = models.DecimalField(_("Input rate per million tokens"), max_digits=12, decimal_places=6)
+    output_rate = models.DecimalField(_("Output rate per million tokens"), max_digits=12, decimal_places=6)
 
     class Meta:
         db_table = "router_models"
+        verbose_name = _("Model")
         constraints = [
             models.CheckConstraint(condition=~Q(slug=""), name="model_slug_nonempty"),
             models.CheckConstraint(
@@ -76,28 +79,29 @@ credential_pattern = re.compile(r"\AOPENAI_[A-Z0-9_]*API_KEY\Z|\AOPENAI_API_KEY\
 
 class Upstream(models.Model):
     class Kind(models.TextChoices):
-        OPENAI = "openai", "真实上游"
-        MOCK = "mock", "模拟上游"
-        CHATGPT = "chatgpt", "ChatGPT 订阅"
+        OPENAI = "openai", _("OpenAI API")
+        MOCK = "mock", _("Mock")
+        CHATGPT = "chatgpt", _("ChatGPT subscription")
 
     class Scenario(models.TextChoices):
-        SUCCESS = "success", "成功"
-        TIMEOUT = "timeout", "超时"
-        ERROR = "error", "上游报错"
-        SLOW = "slow", "慢速流"
+        SUCCESS = "success", _("Success")
+        TIMEOUT = "timeout", _("Timeout")
+        ERROR = "error", _("Upstream error")
+        SLOW = "slow", _("Slow stream")
 
-    name = models.CharField("名称", max_length=100, unique=True)
-    kind = models.CharField("类型", max_length=10, choices=Kind)
-    enabled = models.BooleanField("已启用", default=True)
-    selected = models.PositiveSmallIntegerField("当前上游", null=True, default=None, unique=True, editable=False)
+    name = models.CharField(_("Name"), max_length=100, unique=True)
+    kind = models.CharField(_("Type"), max_length=10, choices=Kind)
+    enabled = models.BooleanField(_("Enabled"), default=True)
+    selected = models.PositiveSmallIntegerField(_("Current upstream"), null=True, default=None, unique=True, editable=False)
     credential_env = models.CharField(
-        "凭证环境变量", max_length=100, blank=True,
-        validators=[RegexValidator(credential_pattern, "使用 OPENAI_API_KEY 或 OPENAI_<项目>_API_KEY。")],
+        _("Credential environment variable"), max_length=100, blank=True,
+        validators=[RegexValidator(credential_pattern, _("Use OPENAI_API_KEY or OPENAI_<PROJECT>_API_KEY."))],
     )
-    scenario = models.CharField("模拟场景", max_length=10, choices=Scenario, default=Scenario.SUCCESS)
+    scenario = models.CharField(_("Mock scenario"), max_length=10, choices=Scenario, default=Scenario.SUCCESS)
 
     class Meta:
         db_table = "router_upstreams"
+        verbose_name = _("Upstream account")
         constraints = [
             models.CheckConstraint(condition=~Q(name=""), name="upstream_name_nonempty"),
             models.CheckConstraint(
@@ -118,19 +122,20 @@ class Upstream(models.Model):
 
 class ApiKey(models.Model):
     class Status(models.TextChoices):
-        ACTIVE = "active", "有效"
-        REVOKED = "revoked", "已撤销"
+        ACTIVE = "active", _("Active")
+        REVOKED = "revoked", _("Revoked")
 
     user = models.ForeignKey(User, on_delete=models.CASCADE)
-    name = models.CharField("名称", max_length=100)
-    prefix = models.CharField("显示前缀", max_length=20, editable=False)
+    name = models.CharField(_("Name"), max_length=100)
+    prefix = models.CharField(_("Key prefix"), max_length=20, editable=False)
     digest = models.CharField(max_length=64, unique=True, editable=False)
-    status = models.CharField("状态", max_length=10, choices=Status, default=Status.ACTIVE)
-    created_at = models.DateTimeField("签发时间", auto_now_add=True)
-    revoked_at = models.DateTimeField("撤销时间", null=True, editable=False)
+    status = models.CharField(_("Status"), max_length=10, choices=Status, default=Status.ACTIVE)
+    created_at = models.DateTimeField(_("Issued at"), auto_now_add=True)
+    revoked_at = models.DateTimeField(_("Revoked at"), null=True, editable=False)
 
     class Meta:
         db_table = "router_api_keys"
+        verbose_name = _("API key")
         constraints = [
             models.CheckConstraint(condition=~Q(name="") & ~Q(prefix=""), name="api_key_names_nonempty"),
             models.CheckConstraint(
@@ -145,27 +150,28 @@ class ApiKey(models.Model):
 
 class AccessLog(models.Model):
     class Status(models.TextChoices):
-        PENDING = "pending", "转发中"
-        SUCCESS = "success", "成功"
-        TIMEOUT = "timeout", "超时"
-        UPSTREAM_ERROR = "upstream_error", "上游报错"
-        DISCONNECTED = "disconnected", "客户端断开"
+        PENDING = "pending", _("Forwarding")
+        SUCCESS = "success", _("Success")
+        TIMEOUT = "timeout", _("Timeout")
+        UPSTREAM_ERROR = "upstream_error", _("Upstream error")
+        DISCONNECTED = "disconnected", _("Client disconnected")
 
-    request_id = models.UUIDField("请求编号", default=uuid.uuid4, unique=True, editable=False)
+    request_id = models.UUIDField(_("Request ID"), default=uuid.uuid4, unique=True, editable=False)
     user = models.ForeignKey(User, on_delete=models.PROTECT)
     api_key = models.ForeignKey(ApiKey, on_delete=models.PROTECT)
     model = models.ForeignKey(Model, on_delete=models.PROTECT)
     upstream = models.ForeignKey(Upstream, on_delete=models.PROTECT)
-    source = models.CharField("用量来源", max_length=10, choices=Upstream.Kind)
-    requested_at = models.DateTimeField("请求时间", auto_now_add=True)
-    status = models.CharField("状态", max_length=16, choices=Status, default=Status.PENDING)
-    elapsed_ms = models.PositiveIntegerField("耗时 (ms)", null=True)
-    input_tokens = models.PositiveIntegerField("输入 Token", null=True)
-    output_tokens = models.PositiveIntegerField("输出 Token", null=True)
-    cached_tokens = models.PositiveIntegerField("缓存输入 Token", null=True)
+    source = models.CharField(_("Usage source"), max_length=10, choices=Upstream.Kind)
+    requested_at = models.DateTimeField(_("Requested at"), auto_now_add=True)
+    status = models.CharField(_("Status"), max_length=16, choices=Status, default=Status.PENDING)
+    elapsed_ms = models.PositiveIntegerField(_("Latency (ms)"), null=True)
+    input_tokens = models.PositiveIntegerField(_("Input tokens"), null=True)
+    output_tokens = models.PositiveIntegerField(_("Output tokens"), null=True)
+    cached_tokens = models.PositiveIntegerField(_("Cached input tokens"), null=True)
 
     class Meta:
         db_table = "router_access_logs"
+        verbose_name = _("Access log")
         indexes = [
             models.Index(fields=["requested_at", "status"], name="log_time_status_idx"),
             models.Index(fields=["user", "requested_at"], name="log_user_time_idx"),
@@ -197,15 +203,16 @@ class AccessLog(models.Model):
 
 class Bill(models.Model):
     log = models.OneToOneField(AccessLog, on_delete=models.PROTECT)
-    input_rate = models.DecimalField("输入费率 / 百万 Token", max_digits=12, decimal_places=6)
-    output_rate = models.DecimalField("输出费率 / 百万 Token", max_digits=12, decimal_places=6)
-    input_tokens = models.PositiveIntegerField("输入 Token")
-    output_tokens = models.PositiveIntegerField("输出 Token")
-    amount = models.DecimalField("模拟金额 (USD)", max_digits=28, decimal_places=12)
-    settled_at = models.DateTimeField("结算时间", auto_now_add=True)
+    input_rate = models.DecimalField(_("Input rate per million tokens"), max_digits=12, decimal_places=6)
+    output_rate = models.DecimalField(_("Output rate per million tokens"), max_digits=12, decimal_places=6)
+    input_tokens = models.PositiveIntegerField(_("Input tokens"))
+    output_tokens = models.PositiveIntegerField(_("Output tokens"))
+    amount = models.DecimalField(_("Simulated amount (USD)"), max_digits=28, decimal_places=12)
+    settled_at = models.DateTimeField(_("Settled at"), auto_now_add=True)
 
     class Meta:
         db_table = "router_bills"
+        verbose_name = _("Simulated bill")
         constraints = [
             models.CheckConstraint(
                 condition=Q(input_rate__gte=0, output_rate__gte=0, amount__gte=Decimal(0)),

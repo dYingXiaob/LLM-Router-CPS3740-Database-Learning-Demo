@@ -1,10 +1,11 @@
+{% load i18n %}
 <div class="pagination">
-    <span>共 {{ page.paginator.count }} 条记录</span>
+    <span>{% blocktranslate count total=page.paginator.count %}{{ total }} record{% plural %}{{ total }} records{% endblocktranslate %}</span>
     {% if page.has_other_pages %}
-    <nav aria-label="分页">
-        {% if page.has_previous %}<a href="?{{ query }}{% if query %}&amp;{% endif %}page={{ page.previous_page_number }}">上一页</a>{% endif %}
-        <span>第 {{ page.number }} / {{ page.paginator.num_pages }} 页</span>
-        {% if page.has_next %}<a href="?{{ query }}{% if query %}&amp;{% endif %}page={{ page.next_page_number }}">下一页</a>{% endif %}
+    <nav aria-label='{% translate "Pagination" %}'>
+        {% if page.has_previous %}<a href="?{{ query }}{% if query %}&amp;{% endif %}page={{ page.previous_page_number }}">{% translate "Previous" %}</a>{% endif %}
+        <span>{% blocktranslate with current=page.number pages=page.paginator.num_pages %}Page {{ current }} of {{ pages }}{% endblocktranslate %}</span>
+        {% if page.has_next %}<a href="?{{ query }}{% if query %}&amp;{% endif %}page={{ page.next_page_number }}">{% translate "Next" %}</a>{% endif %}
     </nav>
     {% endif %}
 </div>

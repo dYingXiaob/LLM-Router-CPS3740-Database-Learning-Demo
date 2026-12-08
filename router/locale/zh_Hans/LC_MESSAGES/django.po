@@ -1,0 +1,705 @@
+# CPS3740 LLM Router console translations.
+msgid ""
+msgstr ""
+"Project-Id-Version: CPS3740 LLM Router\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-08 21:08+0800\n"
+"Language: zh_Hans\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: forms.py:41
+msgid "Leave the credential variable blank for a mock upstream."
+msgstr "模拟上游的凭证环境变量必须留空。"
+
+#: forms.py:44
+msgid "Leave this field blank. The server manages subscription authorization."
+msgstr "订阅授权由服务器维护，请将此字段留空。"
+
+#: forms.py:46
+msgid "Select the default success scenario for a subscription upstream."
+msgstr "订阅上游使用默认的成功场景。"
+
+#: forms.py:49
+msgid "Enter the name of the server environment variable."
+msgstr "请输入服务器环境变量名称。"
+
+#: forms.py:51
+msgid "Select the default success scenario for an OpenAI upstream."
+msgstr "真实上游使用默认的成功场景。"
+
+#: forms.py:56
+msgid "Owner"
+msgstr "所属用户"
+
+#: forms.py:57 forms.py:61 models.py:92 models.py:129 views.py:67
+msgid "Name"
+msgstr "名称"
+
+#: forms.py:72
+msgid "This key has been revoked. Issue a new key to restore access."
+msgstr "撤销后的密钥无法恢复，请签发新密钥。"
+
+#: forms.py:77
+msgid "Search"
+msgstr "搜索"
+
+#: forms.py:81 models.py:40 templates/router/reports.html:9 views.py:43
+#: views.py:49 views.py:54 views.py:67 views.py:372 views.py:376 views.py:391
+msgid "User"
+msgstr "用户"
+
+#: forms.py:82 models.py:65 templates/router/reports.html:9 views.py:43
+#: views.py:49 views.py:58 views.py:372 views.py:376 views.py:384
+msgid "Model"
+msgstr "模型"
+
+#: forms.py:84 models.py:132 models.py:166 views.py:43 views.py:54 views.py:58
+#: views.py:63 views.py:67
+msgid "Status"
+msgstr "状态"
+
+#: forms.py:84
+msgid "All statuses"
+msgstr "全部状态"
+
+#: forms.py:87 models.py:164 views.py:376
+msgid "Usage source"
+msgstr "用量来源"
+
+#: forms.py:87
+msgid "All sources"
+msgstr "全部来源"
+
+#: forms.py:89
+msgid "Start date"
+msgstr "开始日期"
+
+#: forms.py:90
+msgid "End date"
+msgstr "结束日期"
+
+#: forms.py:100
+msgid "End date must be on or after the start date."
+msgstr "结束日期不能早于开始日期。"
+
+#: models.py:26
+msgid "Standard user"
+msgstr "普通用户"
+
+#: models.py:27
+msgid "Administrator"
+msgstr "管理员"
+
+#: models.py:30 views.py:54
+msgid "Username"
+msgstr "用户名"
+
+#: models.py:32 views.py:54
+msgid "Role"
+msgstr "角色"
+
+#: models.py:33 models.py:59 models.py:94 templates/router/enabled.html:2
+#: views.py:367
+msgid "Enabled"
+msgstr "已启用"
+
+#: models.py:34 views.py:54
+msgid "Registered at"
+msgstr "注册时间"
+
+#: models.py:56 views.py:58
+msgid "Model ID"
+msgstr "模型标识"
+
+#: models.py:57
+msgid "Enter a valid model ID."
+msgstr "请输入有效的模型标识。"
+
+#: models.py:60 models.py:206
+msgid "Input rate per million tokens"
+msgstr "输入费率 / 百万 Token"
+
+#: models.py:61 models.py:207
+msgid "Output rate per million tokens"
+msgstr "输出费率 / 百万 Token"
+
+#: models.py:82
+msgid "OpenAI API"
+msgstr "真实上游"
+
+#: models.py:83
+msgid "Mock"
+msgstr "模拟上游"
+
+#: models.py:84
+msgid "ChatGPT subscription"
+msgstr "ChatGPT 订阅"
+
+#: models.py:87 models.py:154
+msgid "Success"
+msgstr "成功"
+
+#: models.py:88 models.py:155
+msgid "Timeout"
+msgstr "超时"
+
+#: models.py:89 models.py:156
+msgid "Upstream error"
+msgstr "上游报错"
+
+#: models.py:90
+msgid "Slow stream"
+msgstr "慢速流"
+
+#: models.py:93 views.py:63
+msgid "Type"
+msgstr "类型"
+
+#: models.py:95 templates/router/list.html:23
+msgid "Current upstream"
+msgstr "当前上游"
+
+#: models.py:97
+msgid "Credential environment variable"
+msgstr "凭证环境变量"
+
+#: models.py:98
+msgid "Use OPENAI_API_KEY or OPENAI_<PROJECT>_API_KEY."
+msgstr "使用 OPENAI_API_KEY 或 OPENAI_<项目>_API_KEY。"
+
+#: models.py:100 views.py:63
+msgid "Mock scenario"
+msgstr "模拟场景"
+
+#: models.py:104 views.py:62 views.py:372
+msgid "Upstream account"
+msgstr "上游账号"
+
+#: models.py:125
+msgid "Active"
+msgstr "有效"
+
+#: models.py:126
+msgid "Revoked"
+msgstr "已撤销"
+
+#: models.py:130 templates/router/issued.html:14 views.py:67
+msgid "Key prefix"
+msgstr "显示前缀"
+
+#: models.py:133 views.py:67
+msgid "Issued at"
+msgstr "签发时间"
+
+#: models.py:134
+msgid "Revoked at"
+msgstr "撤销时间"
+
+#: models.py:138 templates/router/issued.html:11 views.py:67 views.py:372
+msgid "API key"
+msgstr "API 密钥"
+
+#: models.py:153
+msgid "Forwarding"
+msgstr "转发中"
+
+#: models.py:157
+msgid "Client disconnected"
+msgstr "客户端断开"
+
+#: models.py:159 views.py:43 views.py:49 views.py:373
+msgid "Request ID"
+msgstr "请求编号"
+
+#: models.py:165 views.py:44
+msgid "Requested at"
+msgstr "请求时间"
+
+#: models.py:167
+msgid "Latency (ms)"
+msgstr "耗时 (ms)"
+
+#: models.py:168 models.py:208 templates/router/detail.html:29
+#: templates/router/reports.html:10
+msgid "Input tokens"
+msgstr "输入 Token"
+
+#: models.py:169 models.py:209 templates/router/detail.html:30
+#: templates/router/reports.html:10
+msgid "Output tokens"
+msgstr "输出 Token"
+
+#: models.py:170
+msgid "Cached input tokens"
+msgstr "缓存输入 Token"
+
+#: models.py:174 views.py:42
+msgid "Access log"
+msgstr "调用记录"
+
+#: models.py:210 templates/router/reports.html:12 views.py:50
+msgid "Simulated amount (USD)"
+msgstr "模拟金额 (USD)"
+
+#: models.py:211 views.py:50
+msgid "Settled at"
+msgstr "结算时间"
+
+#: models.py:215 views.py:48
+msgid "Simulated bill"
+msgstr "模拟账单"
+
+#: templates/400.html:3 templates/400.html:4
+msgid "Invalid request"
+msgstr "请求无效"
+
+#: templates/400.html:5
+msgid "Check the address or return to the console."
+msgstr "请检查地址或返回控制台。"
+
+#: templates/403.html:3 templates/403.html:4
+msgid "Permission denied"
+msgstr "权限不足"
+
+#: templates/403.html:5
+msgid "Your account cannot open this page."
+msgstr "此账号无权访问该页面。"
+
+#: templates/404.html:3 templates/404.html:4
+msgid "Page not found"
+msgstr "找不到页面"
+
+#: templates/404.html:5
+msgid "This page or record could not be found."
+msgstr "找不到此页面或记录。"
+
+#: templates/500.html:3 templates/500.html:4
+msgid "Server error"
+msgstr "服务器错误"
+
+#: templates/500.html:5
+msgid "The server could not complete the request."
+msgstr "服务器未能完成请求。"
+
+#: templates/router/auth.html:3
+msgid "Register"
+msgstr "注册"
+
+#: templates/router/auth.html:3 templates/router/auth.html:13
+#: templates/router/auth.html:15
+msgid "Sign in"
+msgstr "登录"
+
+#: templates/router/auth.html:6 templates/router/base.html:17
+msgid "CPS3740 Database Project"
+msgstr "CPS3740 数据库项目"
+
+#: templates/router/auth.html:9
+msgid "Create an account"
+msgstr "创建账号"
+
+#: templates/router/auth.html:9
+msgid "Sign in to the console"
+msgstr "登录工作台"
+
+#: templates/router/auth.html:13
+msgid "Register and sign in"
+msgstr "注册并登录"
+
+#: templates/router/auth.html:15
+msgid "Already have an account?"
+msgstr "已有账号？"
+
+#: templates/router/auth.html:15
+msgid "New here?"
+msgstr "首次使用？"
+
+#: templates/router/auth.html:15
+msgid "Register an account"
+msgstr "注册账号"
+
+#: templates/router/base.html:18
+msgid "Console"
+msgstr "控制台"
+
+#: templates/router/base.html:19 templates/router/base.html:33
+msgid "Admin console"
+msgstr "管理控制台"
+
+#: templates/router/base.html:19
+msgid "My workspace"
+msgstr "我的工作台"
+
+#: templates/router/base.html:24
+msgid "Usage reports"
+msgstr "用量分析"
+
+#: templates/router/base.html:25 views.py:77
+msgid "User Usage"
+msgstr "用户用量"
+
+#: templates/router/base.html:26 views.py:77
+msgid "Model Usage"
+msgstr "模型用量"
+
+#: templates/router/base.html:33
+msgid "User console"
+msgstr "用户工作台"
+
+#: templates/router/base.html:38
+msgid "Sign out"
+msgstr "退出"
+
+#: templates/router/detail.html:4 templates/router/detail.html:7
+#, python-format
+msgid "%(record)s details"
+msgstr "%(record)s详情"
+
+#: templates/router/detail.html:6
+msgid "← Back"
+msgstr "← 返回上一页"
+
+#: templates/router/detail.html:9
+msgid "Edit record"
+msgstr "编辑记录"
+
+#: templates/router/detail.html:15
+msgid "View matching bill →"
+msgstr "查看对应账单 →"
+
+#: templates/router/detail.html:15
+msgid "No bill yet"
+msgstr "暂无账单"
+
+#: templates/router/detail.html:17
+msgid "View matching request →"
+msgstr "查看对应调用 →"
+
+#: templates/router/detail.html:24
+msgid "Percentages use the total known tokens for this record. Costs come from settled simulated bills."
+msgstr "用量占比按此记录的历史已知 Token 总量计算，费用来自已结算的模拟账单。"
+
+#: templates/router/detail.html:31
+msgid "Total tokens"
+msgstr "总 Token"
+
+#: templates/router/detail.html:32
+msgid "Usage share"
+msgstr "用量占比"
+
+#: templates/router/detail.html:33
+msgid "Simulated cost (USD)"
+msgstr "模拟费用 (USD)"
+
+#: templates/router/detail.html:46
+msgid "No requests recorded."
+msgstr "暂无调用记录。"
+
+#: templates/router/enabled.html:2 views.py:367
+msgid "Disabled"
+msgstr "已停用"
+
+#: templates/router/error.html:8
+msgid "Return to the console"
+msgstr "返回控制台"
+
+#: templates/router/inline_form.html:13
+msgid "Issue key"
+msgstr "签发"
+
+#: templates/router/inline_form.html:13
+msgid "Save"
+msgstr "保存"
+
+#: templates/router/inline_form.html:14 templates/router/list.html:64
+msgid "Cancel"
+msgstr "取消"
+
+#: templates/router/issued.html:3 templates/router/issued.html:6
+msgid "API key issued"
+msgstr "密钥已签发"
+
+#: templates/router/issued.html:5
+msgid "← API keys"
+msgstr "← API 密钥"
+
+#: templates/router/issued.html:10
+msgid "Copy your key now. After you leave this page, the console shows only its prefix."
+msgstr "请现在复制密钥。离开此页面后，控制台只会显示密钥前缀。"
+
+#: templates/router/issued.html:15
+msgid "Could not switch languages. Please try again."
+msgstr "无法切换语言，请重试。"
+
+#: templates/router/issued.html:16
+msgid "Back to API keys"
+msgstr "返回密钥列表"
+
+#: templates/router/language_selector.html:3
+msgid "Language"
+msgstr "语言"
+
+#: templates/router/list.html:8
+msgid "Review request status, latency and token usage. Costs come from the matching simulated bills in USD."
+msgstr "查询每次转发的请求状态、耗时与 Token 用量。费用以请求对应的模拟账单为准（USD）。"
+
+#: templates/router/list.html:9
+msgid "Token usage and simulated charges for each settled request."
+msgstr "按请求结算的 Token 用量与课程演示费用。"
+
+#: templates/router/list.html:10
+msgid "Issue a key to connect Codex CLI to the router."
+msgstr "签发密钥后，可在 Codex CLI 连接中转站。"
+
+#: templates/router/list.html:13
+msgid "Issue a key"
+msgstr "签发密钥"
+
+#: templates/router/list.html:13
+#, python-format
+msgid "Add %(record)s"
+msgstr "新增%(record)s"
+
+#: templates/router/list.html:19 templates/router/reports.html:10
+msgid "Requests"
+msgstr "请求次数"
+
+#: templates/router/list.html:20
+msgid "Successful requests"
+msgstr "成功请求"
+
+#: templates/router/list.html:21
+msgid "Known tokens"
+msgstr "已知 Token 用量"
+
+#: templates/router/list.html:24
+msgid "None selected"
+msgstr "未选择"
+
+#: templates/router/list.html:32
+#, python-format
+msgid "Filter %(records)s"
+msgstr "筛选%(records)s"
+
+#: templates/router/list.html:36
+msgid "Apply filters"
+msgstr "查询"
+
+#: templates/router/list.html:37
+msgid "Clear"
+msgstr "清除"
+
+#: templates/router/list.html:46
+msgid "Actions"
+msgstr "操作"
+
+#: templates/router/list.html:62
+#, python-format
+msgid "Remove this %(record)s? Records with history will be disabled or revoked."
+msgstr "确认移除此%(record)s？有历史关联的记录会停用或撤销。"
+
+#: templates/router/list.html:63
+msgid "Confirm removal"
+msgstr "确认移除"
+
+#: templates/router/list.html:70
+msgid "No records match these filters."
+msgstr "没有符合筛选条件的记录。"
+
+#: templates/router/list.html:71
+msgid "No access logs yet. Make a model request to see it here."
+msgstr "暂时没有访问日志。完成一次模型调用后，记录将显示在这里。"
+
+#: templates/router/list.html:72
+msgid "No simulated bills yet. Bills appear when a request returns billable token usage."
+msgstr "暂时没有模拟账单。收到可结算的 Token 用量后，账单将显示在这里。"
+
+#: templates/router/list.html:73
+msgid "No API keys yet. Issue a key to call the API."
+msgstr "还没有 API 密钥。签发一把密钥即可调用 API。"
+
+#: templates/router/list.html:74 templates/router/reports.html:31
+msgid "No records yet."
+msgstr "暂时没有记录。"
+
+#: templates/router/pagination.html:3
+#, python-format
+msgid "%(total)s record"
+msgid_plural "%(total)s records"
+msgstr[0] "共 %(total)s 条记录"
+
+#: templates/router/pagination.html:5
+msgid "Pagination"
+msgstr "分页"
+
+#: templates/router/pagination.html:6
+msgid "Previous"
+msgstr "上一页"
+
+#: templates/router/pagination.html:7
+#, python-format
+msgid "Page %(current)s of %(pages)s"
+msgstr "第 %(current)s / %(pages)s 页"
+
+#: templates/router/pagination.html:8
+msgid "Next"
+msgstr "下一页"
+
+#: templates/router/reports.html:5
+msgid "Request counts, known token usage and settled charges."
+msgstr "汇总访问次数、已知 Token 用量和已结算费用。"
+
+#: templates/router/reports.html:14 views.py:44
+msgid "Input cost"
+msgstr "输入费用"
+
+#: templates/router/reports.html:15 views.py:44
+msgid "Output cost"
+msgstr "输出费用"
+
+#: templates/router/reports.html:16 views.py:44
+msgid "Total cost"
+msgstr "总费用"
+
+#: templates/router/row.html:2 templates/router/row.html:11 views.py:365
+msgid "Unknown"
+msgstr "未知"
+
+#: templates/router/row.html:32
+msgid "Current"
+msgstr "当前"
+
+#: templates/router/row.html:44
+msgid "Details"
+msgstr "详情"
+
+#: templates/router/row.html:46
+msgid "Edit"
+msgstr "编辑"
+
+#: templates/router/row.html:47
+msgid "Remove"
+msgstr "移除"
+
+#: templates/router/row.html:53
+msgid "Select upstream"
+msgstr "设为当前"
+
+#: templates/router/row.html:55
+msgid "Revoke"
+msgstr "撤销"
+
+#: views.py:42
+msgid "Access logs"
+msgstr "访问日志"
+
+#: views.py:43 views.py:49
+msgid "Source"
+msgstr "来源"
+
+#: views.py:43 views.py:49
+msgid "Tokens in / out"
+msgstr "Token 入 / 出"
+
+#: views.py:44
+msgid "Latency"
+msgstr "耗时"
+
+#: views.py:48
+msgid "Simulated bills"
+msgstr "模拟账单"
+
+#: views.py:54
+msgid "Users"
+msgstr "用户"
+
+#: views.py:58
+msgid "Models"
+msgstr "模型"
+
+#: views.py:58
+msgid "Input rate / million"
+msgstr "输入费率 / 百万"
+
+#: views.py:58
+msgid "Output rate / million"
+msgstr "输出费率 / 百万"
+
+#: views.py:62
+msgid "Upstream accounts"
+msgstr "上游账号"
+
+#: views.py:63
+msgid "Upstream name"
+msgstr "上游名称"
+
+#: views.py:63
+msgid "Credential variable"
+msgstr "凭证变量"
+
+#: views.py:67
+msgid "API keys"
+msgstr "API 密钥"
+
+#: views.py:83
+msgid "Unsupported language."
+msgstr "不支持此语言。"
+
+#: views.py:105
+msgid "This username is already in use."
+msgstr "该用户名已被使用。"
+
+#: views.py:178
+msgid "Record deleted."
+msgstr "记录已删除。"
+
+#: views.py:182
+msgid "Key revoked. Its request history is preserved."
+msgstr "密钥已撤销，历史调用已保留。"
+
+#: views.py:190
+msgid "Record disabled. Its historical links are preserved."
+msgstr "记录已停用，历史关联已保留。"
+
+#: views.py:236
+msgid "Current upstream changed."
+msgstr "当前上游已切换。"
+
+#: views.py:238
+msgid "Enable this upstream before selecting it."
+msgstr "停用的上游无法设为当前上游。"
+
+#: views.py:246
+msgid "Use another administrator account to manage this account."
+msgstr "请使用另一个管理员账号管理此账号。"
+
+#: views.py:249
+msgid "Key revoked."
+msgstr "密钥已撤销。"
+
+#: views.py:267
+msgid "Use another administrator account to change this account's role or active status."
+msgstr "请使用另一个管理员账号更改此账号的角色或启用状态。"
+
+#: views.py:281
+msgid "This record conflicts with existing data. Check the values and try again."
+msgstr "记录与现有数据冲突，请检查后重试。"
+
+#: views.py:283
+msgid "Record saved."
+msgstr "记录已保存。"
+
+#: views.py:373
+msgid "Last login"
+msgstr "上次登录"
+
+#: views.py:384
+msgid "Usage by model"
+msgstr "按模型统计用量"
+
+#: views.py:391
+msgid "Usage by user"
+msgstr "按用户统计用量"

@@ -10,7 +10,7 @@ FROM python:3.13-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /app
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libmariadb3 \
+    && apt-get install -y --no-install-recommends libmariadb3 gettext \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --system --user-group router
 COPY --from=builder /wheels /wheels
@@ -20,6 +20,7 @@ RUN pip install --no-cache-dir --no-index --find-links=/wheels -r requirements.t
 COPY manage.py ./
 COPY config/ config/
 COPY router/ router/
-RUN DJANGO_DEBUG=1 ROUTER_SQLITE=1 python manage.py collectstatic --noinput
+RUN DJANGO_DEBUG=1 ROUTER_SQLITE=1 python manage.py compilemessages \
+    && DJANGO_DEBUG=1 ROUTER_SQLITE=1 python manage.py collectstatic --noinput
 USER router
 CMD ["uvicorn", "config.asgi:application", "--host", "0.0.0.0", "--port", "8000", "--no-proxy-headers", "--no-access-log"]

@@ -1,6 +1,8 @@
+{% load i18n %}
 {% load static %}
 <!doctype html>
-<html lang="zh-Hans">
+{% get_current_language as current_language %}
+<html lang="{{ current_language }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,27 +14,28 @@
 {% if nav %}
 <div class="shell">
     <aside class="sidebar">
-        <a class="brand" href="{% url 'home' %}"><span class="brand-mark" aria-hidden="true"></span><span>LLM Router<small>CPS3740 数据库项目</small></span></a>
-        <nav aria-label="控制台">
-            <div class="nav-label">{% if request.user.is_staff %}管理控制台{% else %}我的工作台{% endif %}</div>
+        <a class="brand" href="{% url 'home' %}"><span class="brand-mark" aria-hidden="true"></span><span>LLM Router<small>{% translate "CPS3740 Database Project" %}</small></span></a>
+        <nav aria-label='{% translate "Console" %}'>
+            <div class="nav-label">{% if request.user.is_staff %}{% translate "Admin console" %}{% else %}{% translate "My workspace" %}{% endif %}</div>
             {% for slug, label, icon in nav %}
             <a href="{% url 'entity' slug %}" {% if section == slug %}aria-current="page"{% endif %}><span class="nav-icon {{ icon }}" aria-hidden="true"></span>{{ label }}</a>
             {% endfor %}
             {% if request.user.is_staff %}
-            <div class="nav-label separated">用量分析</div>
-            <a href="{% url 'usage-users' %}" {% if section == 'usage-users' %}aria-current="page"{% endif %}><span class="nav-icon chart" aria-hidden="true"></span>用户用量</a>
-            <a href="{% url 'usage-models' %}" {% if section == 'usage-models' %}aria-current="page"{% endif %}><span class="nav-icon chart" aria-hidden="true"></span>模型用量</a>
+            <div class="nav-label separated">{% translate "Usage reports" %}</div>
+            <a href="{% url 'usage-users' %}" {% if section == 'usage-users' %}aria-current="page"{% endif %}><span class="nav-icon chart" aria-hidden="true"></span>{% translate "User Usage" %}</a>
+            <a href="{% url 'usage-models' %}" {% if section == 'usage-models' %}aria-current="page"{% endif %}><span class="nav-icon chart" aria-hidden="true"></span>{% translate "Model Usage" %}</a>
             {% endif %}
         </nav>
         <div class="sidebar-footer"><span class="small-dot"></span> Responses API</div>
     </aside>
     <div class="workspace">
         <header class="topbar">
-            <span>{% if request.user.is_staff %}管理控制台{% else %}用户工作台{% endif %}</span>
+            <span>{% if request.user.is_staff %}{% translate "Admin console" %}{% else %}{% translate "User console" %}{% endif %}</span>
             <div class="identity">
+                {% include "router/language_selector.html" %}
                 <span class="avatar" aria-hidden="true">{{ request.user.username|slice:":1"|upper }}</span>
                 <span class="user-name">{{ request.user.username }}<small>{{ request.user.get_role_display }}</small></span>
-                <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="button quiet" type="submit">退出</button></form>
+                <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="button quiet" type="submit">{% translate "Sign out" %}</button></form>
             </div>
         </header>
         <main id="main" class="main">

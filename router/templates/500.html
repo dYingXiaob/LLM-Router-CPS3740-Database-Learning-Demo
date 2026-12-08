@@ -1,0 +1,5 @@
+{% extends "router/error.html" %}
+{% load i18n %}
+{% block title %}{% translate "Server error" %} · LLM Router{% endblock %}
+{% block error_title %}{% translate "Server error" %}{% endblock %}
+{% block error_message %}{% translate "The server could not complete the request." %}{% endblock %}

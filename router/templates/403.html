@@ -1,0 +1,5 @@
+{% extends "router/error.html" %}
+{% load i18n %}
+{% block title %}{% translate "Permission denied" %} · LLM Router{% endblock %}
+{% block error_title %}{% translate "Permission denied" %}{% endblock %}
+{% block error_message %}{% translate "Your account cannot open this page." %}{% endblock %}

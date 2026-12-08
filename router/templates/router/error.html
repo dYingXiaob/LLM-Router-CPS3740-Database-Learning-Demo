@@ -1,0 +1,11 @@
+{% extends "router/base.html" %}
+{% load i18n %}
+{% block anonymous %}
+<main class="auth">
+    <section class="panel auth-card">
+        <h1>{% block error_title %}{% endblock %}</h1>
+        <p class="muted">{% block error_message %}{% endblock %}</p>
+        <a href="{% url 'home' %}">{% translate "Return to the console" %}</a>
+    </section>
+</main>
+{% endblock %}

@@ -1,0 +1,2 @@
+# Empty MySQL column-key values occupy the last TSV field.
+evidence/mysql/columns.tsv text eol=lf whitespace=-blank-at-eol

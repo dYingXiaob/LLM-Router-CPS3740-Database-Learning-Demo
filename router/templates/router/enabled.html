@@ -1,1 +1,2 @@
-{% if enabled %}<span class="pill active"><i></i>已启用</span>{% else %}<span class="pill revoked"><i></i>已停用</span>{% endif %}
+{% load i18n %}
+{% if enabled %}<span class="pill active"><i></i>{% translate "Enabled" %}</span>{% else %}<span class="pill revoked"><i></i>{% translate "Disabled" %}</span>{% endif %}

@@ -1,35 +1,36 @@
 {% extends "router/base.html" %}
+{% load i18n %}
 {% load static %}
-{% block title %}{{ entity.singular }}详情 · LLM Router{% endblock %}
+{% block title %}{% blocktranslate with record=entity.singular %}{{ record }} details{% endblocktranslate %} · LLM Router{% endblock %}
 {% block content %}
-<a class="back" id="detail-back" href="{% url 'entity' section %}">← 返回上一页</a>
-<div class="page-head"><h1>{{ entity.singular }}详情</h1>
+<a class="back" id="detail-back" href="{% url 'entity' section %}">{% translate "← Back" %}</a>
+<div class="page-head"><h1>{% blocktranslate with record=entity.singular %}{{ record }} details{% endblocktranslate %}</h1>
     {% if request.user.is_staff and entity.edit_form %}
-    <a class="button" href="{% url 'entity' section %}?mode=edit&amp;pk={{ record.pk }}#record-{{ record.pk }}">编辑记录</a>
+    <a class="button" href="{% url 'entity' section %}?mode=edit&amp;pk={{ record.pk }}#record-{{ record.pk }}">{% translate "Edit record" %}</a>
     {% endif %}
 </div>
 <section class="panel detail">
     <dl>{% for label, value in rows %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl>
     {% if section == 'logs' %}
-    <div class="detail-foot">{% if bill %}<a href="{% url 'detail' 'bills' bill.pk %}">查看对应账单 →</a>{% else %}<span class="muted">暂无账单</span>{% endif %}</div>
+    <div class="detail-foot">{% if bill %}<a href="{% url 'detail' 'bills' bill.pk %}">{% translate "View matching bill →" %}</a>{% else %}<span class="muted">{% translate "No bill yet" %}</span>{% endif %}</div>
     {% elif section == 'bills' %}
-    <div class="detail-foot"><a href="{% url 'detail' 'logs' record.log_id %}">查看对应调用 →</a></div>
+    <div class="detail-foot"><a href="{% url 'detail' 'logs' record.log_id %}">{% translate "View matching request →" %}</a></div>
     {% endif %}
 </section>
 {% if usage_section %}
 <section class="panel detail usage-breakdown" aria-labelledby="usage-title">
     <header>
         <h2 id="usage-title">{{ usage_title }}</h2>
-        <p class="muted">用量占比按此{{ entity.singular }}的历史已知 Token 总量计算，费用来自已结算的模拟账单。</p>
+        <p class="muted">{% translate "Percentages use the total known tokens for this record. Costs come from settled simulated bills." %}</p>
     </header>
     <div class="table-scroll"><table>
         <thead><tr>
             <th scope="col">{{ usage_label }}</th>
-            <th scope="col" class="align-right">输入 Token</th>
-            <th scope="col" class="align-right">输出 Token</th>
-            <th scope="col" class="align-right">总 Token</th>
-            <th scope="col" class="align-right">用量占比</th>
-            <th scope="col" class="align-right">模拟费用 (USD)</th>
+            <th scope="col" class="align-right">{% translate "Input tokens" %}</th>
+            <th scope="col" class="align-right">{% translate "Output tokens" %}</th>
+            <th scope="col" class="align-right">{% translate "Total tokens" %}</th>
+            <th scope="col" class="align-right">{% translate "Usage share" %}</th>
+            <th scope="col" class="align-right">{% translate "Simulated cost (USD)" %}</th>
         </tr></thead>
         <tbody>
         {% for row in usage_page %}
@@ -42,7 +43,7 @@
             <td class="number align-right">${{ row.cost|floatformat:5 }}</td>
         </tr>
         {% empty %}
-        <tr><td class="empty" colspan="6">暂无调用记录。</td></tr>
+        <tr><td class="empty" colspan="6">{% translate "No requests recorded." %}</td></tr>
         {% endfor %}
         </tbody>
     </table></div>

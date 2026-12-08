@@ -7,6 +7,7 @@ from unittest.mock import patch
 import httpx
 from asgiref.sync import async_to_sync
 from asgiref.testing import ApplicationCommunicator
+from django.conf import settings
 from django.db import OperationalError, connection
 from django.test import SimpleTestCase, TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
@@ -26,11 +27,12 @@ class GatewayTests(TransactionTestCase):
         self.model = Model.objects.create(slug="demo", input_rate="2", output_rate="14")
         self.mock = Upstream.objects.create(name="Mock", kind=Upstream.Kind.MOCK, selected=1)
 
-    async def send_request(self, key, *, stream=True, disconnect_after_delta=False):
+    async def send_request(self, key, *, stream=True, disconnect_after_delta=False, language="en", path="/v1/responses"):
         request = ApplicationCommunicator(application, {
-            "type": "http", "method": "POST", "path": "/v1/responses", "http_version": "1.1",
+            "type": "http", "method": "POST", "path": path, "http_version": "1.1",
             "query_string": b"", "scheme": "http", "headers": [
                 (b"host", b"localhost"), (b"content-type", b"application/json"),
+                (b"accept-language", language.encode()),
                 (b"authorization", f"Bearer {key}".encode()),
             ],
         })
@@ -48,6 +50,34 @@ class GatewayTests(TransactionTestCase):
                 break
         await request.wait(timeout=3)
         return start["status"], bytes(wire)
+
+    def test_locale_keeps_api_routes_fields_errors_and_sse_events(self):
+        self.assertEqual(reverse("responses"), "/v1/responses")
+        self.assertEqual(reverse("upstream-models"), "/v1/models")
+        for lang in ("en", "zh-hans"):
+            with self.subTest(lang=lang):
+                headers = {"accept-language": lang, "authorization": f"Bearer {self.member_key}"}
+                for path in ("/v1/models", "/v1/models/"):
+                    response = self.client.get(path, headers=headers)
+                    self.assertEqual(response.json(), {"object": "list", "data": [
+                        {"id": "demo", "object": "model", "created": 0, "owned_by": "router"},
+                    ]})
+                for path in ("/v1/responses", "/v1/responses/"):
+                    status, body = async_to_sync(self.send_request)(self.member_key, stream=False, language=lang, path=path)
+                    self.assertEqual(status, 200)
+                    data = json.loads(body)
+                    self.assertEqual((data["object"], data["status"], data["model"]), ("response", "completed", "demo"))
+                    self.assertEqual(data["usage"]["total_tokens"], 33)
+                    self.assertEqual(data["output"][0]["content"][0]["type"], "output_text")
+                status, error = async_to_sync(self.send_request)("", stream=False, language=lang)
+                self.assertEqual(status, 401)
+                self.assertEqual(json.loads(error), {"error": {"message": "Provide an active router API key.",
+                                 "type": "invalid_api_key", "code": "invalid_api_key"}})
+                status, wire = async_to_sync(self.send_request)(self.member_key, language=lang)
+                self.assertEqual(status, 200)
+                self.assertIn(b"event: response.output_text.delta", wire)
+                self.assertIn(b"event: response.completed", wire)
+                self.assertEqual(self.client.get(f"/{lang}/v1/models", headers=headers).status_code, 404)
 
     def test_mock_stream_saves_usage_after_mysql_disconnect_during_finalization(self):
         create_bill = Bill.objects.create
@@ -134,6 +164,9 @@ class GatewayTests(TransactionTestCase):
 
 
 class AccessLogPageTests(TestCase):
+    def setUp(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "zh-hans"
+
     def test_costs_use_saved_bill_after_model_rates_change(self):
         user = User.objects.create_user("member")
         key, _ = issue_key(user, "Key")
@@ -163,6 +196,9 @@ class AccessLogPageTests(TestCase):
 
 
 class ReportsPageTests(TestCase):
+    def setUp(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "zh-hans"
+
     def test_model_costs_use_saved_bills_and_round_after_summing(self):
         admin = User.objects.create_superuser("admin")
         key, _ = issue_key(admin, "Key")
@@ -223,6 +259,7 @@ class DetailUsageTests(TestCase):
         cls.upstream = Upstream.objects.create(name="Mock", kind=Upstream.Kind.MOCK)
 
     def setUp(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "zh-hans"
         self.client.force_login(self.admin)
 
     def log(self, key, model, input_tokens=None, output_tokens=None, *, amount=None):

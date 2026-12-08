@@ -1,9 +1,54 @@
-.DS_Store
+# Local configuration and credentials
 .env
+.env.*
+!.env.example
+.envrc
+.my.cnf
+*.pem
+*.key
+*.p12
+*.pfx
+auth.json
+credentials.json
+chatgpt-plan.json
+/private/
+
+# Local environments, databases and build output
+.DS_Store
 .venv/
+.venv-cache/
+venv/
 __pycache__/
 *.py[cod]
 *.sqlite3
+*.sqlite3-*
+*.log
+*.sql.gz
+/backups/
 staticfiles/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+node_modules/
 
-.venv-cache/
+# Course submissions and generated demo captures
+*.docx
+*.pptx
+*.zip
+/course-private/
+/classroom-capture*/
+/classroom-replay*/
+/evidence/*
+!/evidence/README.md
+!/evidence/gui/
+!/evidence/mysql/
+!/evidence/api/
+/evidence/gui/*
+!/evidence/gui/capture.cjs
+/evidence/api/*
+!/evidence/api/verify_mock.py
+/evidence/mysql/*
+!/evidence/mysql/columns.tsv
+!/evidence/mysql/foreign-keys.tsv
+!/evidence/mysql/inventory.sql

@@ -1,108 +1,123 @@
-# LLM Router
+# CPS3740 LLM Router
 
-CPS3740 数据库课程项目。Django 管理台、MySQL 8.4 和兼容 Responses API 的 ASGI 中转服务共用六张业务表。上游可在管理台切换，计费金额仅作课程演示，统一以 USD 表示。
+A bilingual Django console and Responses API gateway backed by MySQL 8.4. The console manages users, models, upstreams and router keys, and connects each request to its usage and simulated bill. A local Mock upstream supports both JSON and server-sent events.
 
-## 东京 Ubuntu 部署
+[Local demo walkthrough](docs/live-demo.md) · [Regression checks](docs/acceptance.md) · [Crow’s Foot ERD](docs/erd/schema.svg)
 
-在服务器的独立项目目录放置本仓库，并安装 Docker Engine 和 Compose 插件。将域名指向该机，确保 80/443 可达且由项目使用。复制配置并在服务器上填写。数据库密码、根密码和 Django 密钥分别使用随机值。真实 OpenAI 项目密钥填入服务器的 `OPENAI_API_KEY`。
+## English classroom quick start
+
+Use an isolated MySQL 8.4 database for the local demonstration. The seed creates non-login fixture users and sample requests. A newly registered user and a request through the selected Mock upstream provide the live application evidence. The classroom charges are simulated USD amounts.
+
+### Start a local Docker demo
+
+Run these commands in Bash from the project root with Docker Engine, the Compose plugin and Python 3. The project name below gives this lab its own database volume. The local web server binds to loopback.
 
 ```bash
-cp .env.example .env
-chmod 600 .env
-```
+python3 - <<'PY'
+import os
+from pathlib import Path
+from secrets import token_hex
 
-按顺序启动 MySQL、迁移和导入 SQL。数据库容器在内部网络运行，Caddy 负责 HTTPS，应用容器由 ASGI 服务器提供流式响应。
+path = Path(".env.classroom")
+if not path.exists():
+    with os.fdopen(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "w") as f:
+        print("ROUTER_DOMAIN=localhost\nMYSQL_DATABASE=cps3740_classroom\nMYSQL_USER=llm_router", file=f)
+        for name in ("MYSQL_PASSWORD", "MYSQL_ROOT_PASSWORD", "DJANGO_SECRET_KEY"):
+            print(f"{name}={token_hex(32)}", file=f)
+        print("OPENAI_API_KEY=", file=f)
+PY
 
-```bash
-docker compose up -d --wait db
-docker compose build app
-docker compose run --rm app python manage.py migrate
-
-router_mysql() {
-  docker compose exec -T db sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mysql -uroot --default-character-set=utf8mb4 "$@" "$MYSQL_DATABASE"' sh "$@"
+dc() {
+  env -u MYSQL_DATABASE -u MYSQL_USER -u MYSQL_PASSWORD -u MYSQL_ROOT_PASSWORD \
+      -u DJANGO_SECRET_KEY -u ROUTER_DOMAIN -u OPENAI_API_KEY \
+      docker compose -p cps3740-classroom --env-file .env.classroom "$@"
 }
-router_mysql < sql/00_config.sql
-router_mysql < sql/20_objects.sql
+demo_mysql() {
+  dc exec -T db sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mysql -uroot --default-character-set=utf8mb4 "$@" "$MYSQL_DATABASE"' sh "$@"
+}
 
-# 可选的课堂样例，用于预置查询与报告重现
-router_mysql < sql/10_seed.sql
-router_mysql --table --verbose < sql/30_queries.sql
-
-docker compose run --rm app python manage.py createsuperuser
-docker compose up -d
+dc up -d --wait db
+dc build app
+dc run --rm --no-deps app python manage.py migrate
 ```
 
-修改真实上游凭证后用 `docker compose up -d app` 更新容器。内置真实上游读取 `OPENAI_API_KEY`。若在控制台创建额外账号，凭证引用使用 `OPENAI_<项目>_API_KEY` 格式，并在 Compose 的 app 环境中显式传入该变量。实际可调用模型以 OpenAI 项目的访问权限和额度为准。示例费率可以在「模型」修改。
-
-## 东京实例的原生服务
-
-演示部署也支持 Ubuntu 原生 MySQL、systemd 和 Nginx。东京实例的项目目录为 `/opt/llm-router-course`，维护文件为 `/etc/llm-router-course.env`。Nginx 使用端口 80 验证证书并把访客重定向到 HTTPS 8443。原有 443 服务继续使用原端口。MySQL 应用连接使用本机 Unix socket。初始管理员为 `routeradmin`，其密码保存在服务器登录用户可读的 `~/.llm-router-course-admin`。
+On first setup of the **classroom database**, load the configuration, SQL objects and sample data. Create an administrator with a password you choose.
 
 ```bash
-sudo systemctl status llm-router-course.service
-sudo mysql --protocol=socket --table --verbose llm_router < sql/30_queries.sql
+demo_mysql < sql/00_config.sql
+demo_mysql < sql/20_objects.sql
+demo_mysql < sql/10_seed.sql
+dc run --rm --no-deps app python manage.py createsuperuser
+
+dc run --rm --no-deps -d --name cps3740-classroom-web \
+  -p 127.0.0.1:8000:8000 -e DJANGO_DEBUG=1 \
+  -e DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1 app
 ```
 
-## 用个人 ChatGPT 订阅演示
+Open the [local console](http://127.0.0.1:8000/login/). Choose **English**, then sign in. Administrators land on **Access logs**. Registered ordinary users land on **API keys**. **English** and **简体中文** are available on both authentication pages and in the console header. Django stores the selection in the browser’s `django_language` cookie for one year. A new browser first uses a supported browser language and otherwise falls back to English.
 
-个人订阅上游采用 OpenAI 的 [Sign in with ChatGPT 自托管授权](https://developers.openai.com/siwc/token-sharing-open-source/self-hosted-vms)。东京实例绑定到管理员 `routeradmin` 的内部用户 ID。只有绑定账号自己签发的中转站密钥可以使用其订阅授权。选用个人订阅上游期间，其他用户自动使用启用的模拟上游。需要单独切换到 API 项目用量时，可以使用 OpenAI 上游。
+For a later run with the same classroom volume, start the database and web service using the commands above. The existing administrator and database records are available. To stop this local demo, use `docker stop cps3740-classroom-web` followed by `dc down`.
 
-在本机开 SSH 转发，然后按终端提示用浏览器登录并授权订阅。OAuth 回调通过 SSH 到达服务器的临时回调监听器。终端成功提示后关闭 SSH 会话即可。
+### Native development and translations
 
-```bash
-ssh -o ExitOnForwardFailure=yes -L 1455:127.0.0.1:1455 ubuntu@foxtrot.priestamiya.xyz \
-  'sudo -u llm-router-course env DJANGO_DEBUG=1 ROUTER_SQLITE=1 /opt/llm-router-course/.venv/bin/python /opt/llm-router-course/manage.py authorize_chatgpt --output /var/lib/llm-router-course/chatgpt-plan.json'
-```
-
-在控制台启用「个人 ChatGPT 订阅」并设为当前上游，用管理员自己签发的 API 密钥调用。先在「模型」新增或启用订阅实际支持的模型，例如 `gpt-6.2-sol`，并在 CLI 用 `-m` 选择同一标识。订阅演示支持 Responses 文本 SSE。控制台记录的费用仍为课程模拟金额。演示结束，在 [ChatGPT 用量设置](https://chatgpt.com/settings/usage) 中撤回授权，再清理服务器会话文件。
-
-## Codex CLI 与演示
-
-1. 打开演示站点 HTTPS 地址，用【注册账号】创建普通用户，在「API 密钥」签发并复制密钥。
-2. 将 [Codex 配置](deploy/codex-provider.toml) 保存为本机 `~/.codex/llm-router.config.toml`，核对 `base_url` 为部署的 HTTPS 地址加 `/v1`。在当前 shell 设置 `ROUTER_API_KEY`，然后运行下方命令。新部署默认启用模拟上游，可用 `-m gpt-5.2` 联调。东京演示站的订阅配置使用 `gpt-6.2-sol`。
-3. 管理员登录直接进入「访问日志」查询主页。在「上游账号」确认个人 ChatGPT 订阅或 OpenAI API 项目上游已配置并设为当前上游，再用对应的模型运行 CLI。根据请求时间和状态找出记录，打开详情查看完整请求编号、来源、Token 和对应账单。普通用户登录可查看自己的日志和账单。
-4. 选回「本地模拟」，通过行内编辑切换到超时、上游报错、慢速流。慢速流发出首段文本后停顿约 8 秒，其间按 Ctrl+C。用日志核对四种结果。恢复成功场景后，可以切回已授权的个人订阅上游。
-5. 展示实体列表、详情和行内操作。在侧栏「用量分析」下打开「用户用量」和「模型用量」。以上面的 SQL 命令演示预置查询、两个视图、游标过程和触发器。
-
-```bash
-codex exec --profile llm-router --ephemeral --skip-git-repo-check 'Reply with a one-line greeting.'
-```
-
-也可以直接验证 JSON 和 SSE。把 `ROUTER_URL` 设为站点地址（例如 `https://router.example.com`）。
-
-```bash
-curl -sS -i "$ROUTER_URL/v1/responses" \
-  -H "Authorization: Bearer $ROUTER_API_KEY" -H 'Content-Type: application/json' \
-  --data '{"model":"gpt-5.2","input":"Say hello.","stream":false}'
-
-curl -sS -i -N "$ROUTER_URL/v1/responses" \
-  -H "Authorization: Bearer $ROUTER_API_KEY" -H 'Content-Type: application/json' \
-  --data '{"model":"gpt-5.2","input":"Say hello.","stream":true}'
-```
-
-`X-Request-ID` 对应管理台记录的请求编号。应用保存请求时间、状态、耗时和上游用量等元数据。仅在同时收到输入和输出 Token 用量时生成账单。缓存 Token 作为用量明细，输入计费采用总输入 Token。真实调用在 OpenAI API 项目独立结算。
-
-## 本地开发
-
-使用 Python 3.13 和 MySQL 客户端开发库。创建 MySQL 8.4 数据库后，将对应的 `MYSQL_DATABASE`、`MYSQL_USER`、`MYSQL_PASSWORD`、`MYSQL_HOST` 和 `MYSQL_PORT` 导出到 shell。Unix socket 可以直接填入 `MYSQL_HOST`。SQL 按部署章节的同一顺序用 MySQL 命令行执行。
+The native application runs on Linux, including Ubuntu in WSL2. The existing subscription credential lock uses the Unix `fcntl` module. Use Python 3.13, the MySQL client development headers, a C compiler, pkg-config and GNU gettext. Create a virtual environment and install the project requirements.
 
 ```bash
 python3.13 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+```
+
+For MySQL, export `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_HOST` and `MYSQL_PORT` for your isolated schema. A local Unix socket path also works as `MYSQL_HOST`. Leave `ROUTER_SQLITE` unset. Run these commands from the repository root in the activated environment.
+
+```bash
 export DJANGO_DEBUG=1
+python manage.py compilemessages
 python manage.py migrate
-python manage.py createsuperuser
 python manage.py collectstatic --noinput
+python manage.py createsuperuser
 uvicorn config.asgi:application --host 127.0.0.1 --port 8000
 ```
 
-界面和网关可用 `ROUTER_SQLITE=1` 做快速开发。该模式需要 `DJANGO_DEBUG=1`，使用控制台添加模型和模拟上游，选择该上游后即可发请求。课程 SQL 和验收报告使用 MySQL 8.4。
+Use the native MySQL client with the same local schema and load the three SQL files in the same order as the Docker demo. The seed accounts are inactive. Register through the console or use the administrator you created to issue a working router key.
 
-课程结束后先保留所需的报告和截图，再运行 `docker compose down` 下线。确认数据库和证书数据可删除时才加 `--volumes`。
+The editable English and Simplified Chinese catalogs and their compiled files are in `router/locale/{en,zh_Hans}/LC_MESSAGES/`. The web language code is `zh-hans`. Django supplies the standard authentication, password help and form-validation translations. After changing interface text, update the catalogs and recompile them before starting the native service.
 
-可用 `DJANGO_DEBUG=1 ROUTER_SQLITE=1 python manage.py test router` 运行网关回归测试。
+```bash
+(cd router && python ../manage.py makemessages -l en -l zh_Hans -i 'migrations/*' -i 'test*.py' --no-wrap)
+# Review the msgstr entries in both django.po files.
+python manage.py compilemessages
+```
 
-### 原生部署下线
+The Dockerfile compiles both catalogs from source during its build. Migration `0003_translated_display_metadata` records translated model and choice labels in Django’s migration state. Its database operation list is empty. The MySQL comparison covers the definitions and contents of all six populated tables. [Migration verification](docs/acceptance.md#schema-and-billing)
 
-结束演示后，运行 `sudo systemctl disable --now llm-router-course`。从 `/etc/nginx/sites-enabled/` 移除项目专用的 `llm-router-course-acme` 和 `llm-router-course-https` 链接，执行 `sudo nginx -t && sudo systemctl reload nginx`。如果 80 和 8443 仍专用于本项目，可以删除这两个项目 UFW 规则。确认已归档课程材料后再清理 `llm_router` 数据库、应用目录和管理员凭证文件。
+### Tests and SQL demonstration
+
+```bash
+# Fast regression suite in the documented development configuration
+DJANGO_DEBUG=1 ROUTER_SQLITE=1 python manage.py test router --verbosity 2
+
+# MySQL regression suite on a dedicated local instance.
+# Export your local MYSQL_* values first. The test login needs rights on test_<MYSQL_DATABASE>.
+env -u ROUTER_SQLITE DJANGO_DEBUG=1 python manage.py test router --verbosity 2 --noinput
+
+# Run the ORM and template checks
+DJANGO_DEBUG=1 ROUTER_SQLITE=1 python manage.py check
+DJANGO_DEBUG=1 ROUTER_SQLITE=1 python manage.py makemigrations --check --dry-run
+
+# In the Docker classroom shell that defines demo_mysql
+demo_mysql --table --verbose < evidence/mysql/inventory.sql
+demo_mysql --table --verbose < sql/30_queries.sql
+```
+
+The numbered SQL script runs the three retrieval predicates, three set operations, three joins, three subqueries, two grouped queries, both views, the cursor procedure and the trigger demonstration. Its last transaction displays the fixture key before and after revocation, then rolls back. Execute the script in the classroom database.
+
+## 简体中文
+
+本项目使用 Django 和 MySQL 8.4 管理六张业务表。模拟上游可演示 JSON 响应、流式响应、超时、上游报错和客户端断开。费率以每百万 Token 计，账单为模拟美元金额。
+
+使用上方的 Docker 命令建立独立的本地数据库，导入 SQL，并通过 `createsuperuser` 创建管理员。登录、注册以及控制台右上角都提供 **English / 简体中文** 按钮。切换后继续停留在当前页面，筛选条件、页码和语言偏好可以保留。
+
+管理员登录后进入访问日志，可查看六张业务表及「用户用量」「模型用量」两张报表。普通用户可签发和撤销自己的密钥、查看自己的访问日志并核对模拟账单。示例配置中的域名使用 `router.example.com`。启用自己有权使用的上游时，通过环境变量或本地授权文件提供凭证。
+
+[项目功能与数据设计](docs/requirements.md) · [本地演示步骤](docs/live-demo.md) · [浏览器复测](evidence/README.md)

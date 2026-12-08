@@ -1,0 +1,7 @@
+TABLE_NAME	COLUMN_NAME	REFERENCED_TABLE_NAME	REFERENCED_COLUMN_NAME
+router_access_logs	api_key_id	router_api_keys	id
+router_access_logs	model_id	router_models	id
+router_access_logs	upstream_id	router_upstreams	id
+router_access_logs	user_id	router_users	id
+router_api_keys	user_id	router_users	id
+router_bills	log_id	router_access_logs	id

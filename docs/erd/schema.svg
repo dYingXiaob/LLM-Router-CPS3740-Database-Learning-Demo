@@ -1,0 +1,289 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1046" height="1072" viewBox="0 0 1046 1072" role="img">
+  <title>LLM Router physical schema</title>
+  <desc>Each access log references one user, API key, model and upstream. A user owns zero or more keys. A log can have zero or one bill.</desc>
+  <rect width="100%" height="100%" fill="#ffffff" />
+  <g stroke="#426187" stroke-width="2.4" fill="none" stroke-linejoin="round">
+    <polyline points="478,383 502,383 502,580 566,580" />
+    <g transform="translate(478 383) rotate(0)">
+      <line x1="6" y1="-7" x2="6" y2="7" />
+      <line x1="13" y1="-7" x2="13" y2="7" />
+    </g>
+    <g transform="translate(566 580) rotate(180)">
+      <path d="M 0 -8 L 13 0 L 0 8" fill="none" />
+      <circle cx="20" cy="0" r="4.5" fill="white" />
+    </g>
+    <polyline points="800,187 800,270" />
+    <g transform="translate(800 187) rotate(90)">
+      <line x1="6" y1="-7" x2="6" y2="7" />
+      <line x1="13" y1="-7" x2="13" y2="7" />
+    </g>
+    <g transform="translate(800 270) rotate(-90)">
+      <path d="M 0 -8 L 13 0 L 0 8" fill="none" />
+      <circle cx="20" cy="0" r="4.5" fill="white" />
+    </g>
+    <polyline points="478,734 522,734 522,632 566,632" />
+    <g transform="translate(478 734) rotate(0)">
+      <line x1="6" y1="-7" x2="6" y2="7" />
+      <line x1="13" y1="-7" x2="13" y2="7" />
+    </g>
+    <g transform="translate(566 632) rotate(180)">
+      <path d="M 0 -8 L 13 0 L 0 8" fill="none" />
+      <circle cx="20" cy="0" r="4.5" fill="white" />
+    </g>
+    <polyline points="478,64 534,64 534,554 566,554" />
+    <g transform="translate(478 64) rotate(0)">
+      <line x1="6" y1="-7" x2="6" y2="7" />
+      <line x1="13" y1="-7" x2="13" y2="7" />
+    </g>
+    <g transform="translate(566 554) rotate(180)">
+      <path d="M 0 -8 L 13 0 L 0 8" fill="none" />
+      <circle cx="20" cy="0" r="4.5" fill="white" />
+    </g>
+    <polyline points="180,239 180,333" />
+    <g transform="translate(180 239) rotate(90)">
+      <line x1="6" y1="-7" x2="6" y2="7" />
+      <line x1="13" y1="-7" x2="13" y2="7" />
+    </g>
+    <g transform="translate(180 333) rotate(-90)">
+      <path d="M 0 -8 L 13 0 L 0 8" fill="none" />
+      <circle cx="20" cy="0" r="4.5" fill="white" />
+    </g>
+    <polyline points="800,651 800,735" />
+    <g transform="translate(800 651) rotate(90)">
+      <line x1="6" y1="-7" x2="6" y2="7" />
+      <line x1="13" y1="-7" x2="13" y2="7" />
+    </g>
+    <g transform="translate(800 735) rotate(-90)">
+      <line x1="7" y1="-7" x2="7" y2="7" />
+      <circle cx="20" cy="0" r="4.5" fill="white" />
+    </g>
+  </g>
+  <text x="192" y="291" font-family="Consolas,monospace" font-size="16" fill="#365576">user_id</text>
+  <text x="813" y="229" font-family="Consolas,monospace" font-size="16" fill="#365576">model_id</text>
+  <text x="813" y="700" font-family="Consolas,monospace" font-size="16" fill="#365576">log_id</text>
+  <g id="router_users" transform="translate(10 14)">
+    <rect width="468" height="225" fill="#ffffff" stroke="#9eb0c5" rx="4" />
+    <rect width="468" height="37" fill="#243f63" rx="3" />
+    <text x="12" y="26" fill="#ffffff" font-family="Consolas,monospace" font-size="23" font-weight="bold">router_users</text>
+    <text x="12" y="57" fill="#17283c" font-family="Consolas,monospace" font-size="18">id</text>
+    <text x="187" y="57" fill="#304861" font-family="Consolas,monospace" font-size="17">bigint</text>
+    <text x="458" y="57" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold">PK</text>
+    <rect x="1" y="63" width="466" height="26" fill="#f2f5f8" />
+    <text x="12" y="83" fill="#17283c" font-family="Consolas,monospace" font-size="18">password</text>
+    <text x="187" y="83" fill="#304861" font-family="Consolas,monospace" font-size="17">varchar(128)</text>
+    <text x="458" y="83" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold" />
+    <text x="12" y="109" fill="#17283c" font-family="Consolas,monospace" font-size="18">last_login</text>
+    <text x="187" y="109" fill="#304861" font-family="Consolas,monospace" font-size="17">datetime(6) ?</text>
+    <text x="458" y="109" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold" />
+    <rect x="1" y="115" width="466" height="26" fill="#f2f5f8" />
+    <text x="12" y="135" fill="#17283c" font-family="Consolas,monospace" font-size="18">username</text>
+    <text x="187" y="135" fill="#304861" font-family="Consolas,monospace" font-size="17">varchar(150)</text>
+    <text x="458" y="135" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold">UQ</text>
+    <text x="12" y="161" fill="#17283c" font-family="Consolas,monospace" font-size="18">role</text>
+    <text x="187" y="161" fill="#304861" font-family="Consolas,monospace" font-size="17">varchar(10)</text>
+    <text x="458" y="161" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold" />
+    <rect x="1" y="167" width="466" height="26" fill="#f2f5f8" />
+    <text x="12" y="187" fill="#17283c" font-family="Consolas,monospace" font-size="18">is_active</text>
+    <text x="187" y="187" fill="#304861" font-family="Consolas,monospace" font-size="17">tinyint(1)</text>
+    <text x="458" y="187" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold" />
+    <text x="12" y="213" fill="#17283c" font-family="Consolas,monospace" font-size="18">created_at</text>
+    <text x="187" y="213" fill="#304861" font-family="Consolas,monospace" font-size="17">datetime(6)</text>
+    <text x="458" y="213" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold" />
+  </g>
+  <g id="router_models" transform="translate(566 14)">
+    <rect width="468" height="173" fill="#ffffff" stroke="#9eb0c5" rx="4" />
+    <rect width="468" height="37" fill="#243f63" rx="3" />
+    <text x="12" y="26" fill="#ffffff" font-family="Consolas,monospace" font-size="23" font-weight="bold">router_models</text>
+    <text x="12" y="57" fill="#17283c" font-family="Consolas,monospace" font-size="18">id</text>
+    <text x="187" y="57" fill="#304861" font-family="Consolas,monospace" font-size="17">bigint</text>
+    <text x="458" y="57" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold">PK</text>
+    <rect x="1" y="63" width="466" height="26" fill="#f2f5f8" />
+    <text x="12" y="83" fill="#17283c" font-family="Consolas,monospace" font-size="18">slug</text>
+    <text x="187" y="83" fill="#304861" font-family="Consolas,monospace" font-size="17">varchar(100)</text>
+    <text x="458" y="83" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold">UQ</text>
+    <text x="12" y="109" fill="#17283c" font-family="Consolas,monospace" font-size="18">enabled</text>
+    <text x="187" y="109" fill="#304861" font-family="Consolas,monospace" font-size="17">tinyint(1)</text>
+    <text x="458" y="109" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold" />
+    <rect x="1" y="115" width="466" height="26" fill="#f2f5f8" />
+    <text x="12" y="135" fill="#17283c" font-family="Consolas,monospace" font-size="18">input_rate</text>
+    <text x="187" y="135" fill="#304861" font-family="Consolas,monospace" font-size="17">decimal(12,6)</text>
+    <text x="458" y="135" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold" />
+    <text x="12" y="161" fill="#17283c" font-family="Consolas,monospace" font-size="18">output_rate</text>
+    <text x="187" y="161" fill="#304861" font-family="Consolas,monospace" font-size="17">decimal(12,6)</text>
+    <text x="458" y="161" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold" />
+  </g>
+  <g id="router_api_keys" transform="translate(10 333)">
+    <rect width="468" height="251" fill="#ffffff" stroke="#9eb0c5" rx="4" />
+    <rect width="468" height="37" fill="#243f63" rx="3" />
+    <text x="12" y="26" fill="#ffffff" font-family="Consolas,monospace" font-size="23" font-weight="bold">router_api_keys</text>
+    <text x="12" y="57" fill="#17283c" font-family="Consolas,monospace" font-size="18">id</text>
+    <text x="187" y="57" fill="#304861" font-family="Consolas,monospace" font-size="17">bigint</text>
+    <text x="458" y="57" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold">PK</text>
+    <rect x="1" y="63" width="466" height="26" fill="#f2f5f8" />
+    <text x="12" y="83" fill="#17283c" font-family="Consolas,monospace" font-size="18">name</text>
+    <text x="187" y="83" fill="#304861" font-family="Consolas,monospace" font-size="17">varchar(100)</text>
+    <text x="458" y="83" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold" />
+    <text x="12" y="109" fill="#17283c" font-family="Consolas,monospace" font-size="18">prefix</text>
+    <text x="187" y="109" fill="#304861" font-family="Consolas,monospace" font-size="17">varchar(20)</text>
+    <text x="458" y="109" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold" />
+    <rect x="1" y="115" width="466" height="26" fill="#f2f5f8" />
+    <text x="12" y="135" fill="#17283c" font-family="Consolas,monospace" font-size="18">digest</text>
+    <text x="187" y="135" fill="#304861" font-family="Consolas,monospace" font-size="17">varchar(64)</text>
+    <text x="458" y="135" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold">UQ</text>
+    <text x="12" y="161" fill="#17283c" font-family="Consolas,monospace" font-size="18">status</text>
+    <text x="187" y="161" fill="#304861" font-family="Consolas,monospace" font-size="17">varchar(10)</text>
+    <text x="458" y="161" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold" />
+    <rect x="1" y="167" width="466" height="26" fill="#f2f5f8" />
+    <text x="12" y="187" fill="#17283c" font-family="Consolas,monospace" font-size="18">created_at</text>
+    <text x="187" y="187" fill="#304861" font-family="Consolas,monospace" font-size="17">datetime(6)</text>
+    <text x="458" y="187" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold" />
+    <text x="12" y="213" fill="#17283c" font-family="Consolas,monospace" font-size="18">revoked_at</text>
+    <text x="187" y="213" fill="#304861" font-family="Consolas,monospace" font-size="17">datetime(6) ?</text>
+    <text x="458" y="213" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold" />
+    <rect x="1" y="219" width="466" height="26" fill="#f2f5f8" />
+    <text x="12" y="239" fill="#17283c" font-family="Consolas,monospace" font-size="18">user_id</text>
+    <text x="187" y="239" fill="#304861" font-family="Consolas,monospace" font-size="17">bigint</text>
+    <text x="458" y="239" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold">FK</text>
+  </g>
+  <g id="router_access_logs" transform="translate(566 270)">
+    <rect width="468" height="381" fill="#ffffff" stroke="#9eb0c5" rx="4" />
+    <rect width="468" height="37" fill="#243f63" rx="3" />
+    <text x="12" y="26" fill="#ffffff" font-family="Consolas,monospace" font-size="23" font-weight="bold">router_access_logs</text>
+    <text x="12" y="57" fill="#17283c" font-family="Consolas,monospace" font-size="18">id</text>
+    <text x="187" y="57" fill="#304861" font-family="Consolas,monospace" font-size="17">bigint</text>
+    <text x="458" y="57" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold">PK</text>
+    <rect x="1" y="63" width="466" height="26" fill="#f2f5f8" />
+    <text x="12" y="83" fill="#17283c" font-family="Consolas,monospace" font-size="18">request_id</text>
+    <text x="187" y="83" fill="#304861" font-family="Consolas,monospace" font-size="17">char(32)</text>
+    <text x="458" y="83" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold">UQ</text>
+    <text x="12" y="109" fill="#17283c" font-family="Consolas,monospace" font-size="18">source</text>
+    <text x="187" y="109" fill="#304861" font-family="Consolas,monospace" font-size="17">varchar(10)</text>
+    <text x="458" y="109" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold" />
+    <rect x="1" y="115" width="466" height="26" fill="#f2f5f8" />
+    <text x="12" y="135" fill="#17283c" font-family="Consolas,monospace" font-size="18">requested_at</text>
+    <text x="187" y="135" fill="#304861" font-family="Consolas,monospace" font-size="17">datetime(6)</text>
+    <text x="458" y="135" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold" />
+    <text x="12" y="161" fill="#17283c" font-family="Consolas,monospace" font-size="18">status</text>
+    <text x="187" y="161" fill="#304861" font-family="Consolas,monospace" font-size="17">varchar(16)</text>
+    <text x="458" y="161" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold" />
+    <rect x="1" y="167" width="466" height="26" fill="#f2f5f8" />
+    <text x="12" y="187" fill="#17283c" font-family="Consolas,monospace" font-size="18">elapsed_ms</text>
+    <text x="187" y="187" fill="#304861" font-family="Consolas,monospace" font-size="17">int unsigned ?</text>
+    <text x="458" y="187" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold" />
+    <text x="12" y="213" fill="#17283c" font-family="Consolas,monospace" font-size="18">input_tokens</text>
+    <text x="187" y="213" fill="#304861" font-family="Consolas,monospace" font-size="17">int unsigned ?</text>
+    <text x="458" y="213" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold" />
+    <rect x="1" y="219" width="466" height="26" fill="#f2f5f8" />
+    <text x="12" y="239" fill="#17283c" font-family="Consolas,monospace" font-size="18">output_tokens</text>
+    <text x="187" y="239" fill="#304861" font-family="Consolas,monospace" font-size="17">int unsigned ?</text>
+    <text x="458" y="239" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold" />
+    <text x="12" y="265" fill="#17283c" font-family="Consolas,monospace" font-size="18">cached_tokens</text>
+    <text x="187" y="265" fill="#304861" font-family="Consolas,monospace" font-size="17">int unsigned ?</text>
+    <text x="458" y="265" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold" />
+    <rect x="1" y="271" width="466" height="26" fill="#f2f5f8" />
+    <text x="12" y="291" fill="#17283c" font-family="Consolas,monospace" font-size="18">user_id</text>
+    <text x="187" y="291" fill="#304861" font-family="Consolas,monospace" font-size="17">bigint</text>
+    <text x="458" y="291" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold">FK</text>
+    <text x="12" y="317" fill="#17283c" font-family="Consolas,monospace" font-size="18">api_key_id</text>
+    <text x="187" y="317" fill="#304861" font-family="Consolas,monospace" font-size="17">bigint</text>
+    <text x="458" y="317" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold">FK</text>
+    <rect x="1" y="323" width="466" height="26" fill="#f2f5f8" />
+    <text x="12" y="343" fill="#17283c" font-family="Consolas,monospace" font-size="18">model_id</text>
+    <text x="187" y="343" fill="#304861" font-family="Consolas,monospace" font-size="17">bigint</text>
+    <text x="458" y="343" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold">FK</text>
+    <text x="12" y="369" fill="#17283c" font-family="Consolas,monospace" font-size="18">upstream_id</text>
+    <text x="187" y="369" fill="#304861" font-family="Consolas,monospace" font-size="17">bigint</text>
+    <text x="458" y="369" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold">FK</text>
+  </g>
+  <g id="router_upstreams" transform="translate(10 684)">
+    <rect width="468" height="225" fill="#ffffff" stroke="#9eb0c5" rx="4" />
+    <rect width="468" height="37" fill="#243f63" rx="3" />
+    <text x="12" y="26" fill="#ffffff" font-family="Consolas,monospace" font-size="23" font-weight="bold">router_upstreams</text>
+    <text x="12" y="57" fill="#17283c" font-family="Consolas,monospace" font-size="18">id</text>
+    <text x="187" y="57" fill="#304861" font-family="Consolas,monospace" font-size="17">bigint</text>
+    <text x="458" y="57" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold">PK</text>
+    <rect x="1" y="63" width="466" height="26" fill="#f2f5f8" />
+    <text x="12" y="83" fill="#17283c" font-family="Consolas,monospace" font-size="18">name</text>
+    <text x="187" y="83" fill="#304861" font-family="Consolas,monospace" font-size="17">varchar(100)</text>
+    <text x="458" y="83" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold">UQ</text>
+    <text x="12" y="109" fill="#17283c" font-family="Consolas,monospace" font-size="18">kind</text>
+    <text x="187" y="109" fill="#304861" font-family="Consolas,monospace" font-size="17">varchar(10)</text>
+    <text x="458" y="109" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold" />
+    <rect x="1" y="115" width="466" height="26" fill="#f2f5f8" />
+    <text x="12" y="135" fill="#17283c" font-family="Consolas,monospace" font-size="18">enabled</text>
+    <text x="187" y="135" fill="#304861" font-family="Consolas,monospace" font-size="17">tinyint(1)</text>
+    <text x="458" y="135" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold" />
+    <text x="12" y="161" fill="#17283c" font-family="Consolas,monospace" font-size="18">selected</text>
+    <text x="187" y="161" fill="#304861" font-family="Consolas,monospace" font-size="17">smallint unsigned ?</text>
+    <text x="458" y="161" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold">UQ</text>
+    <rect x="1" y="167" width="466" height="26" fill="#f2f5f8" />
+    <text x="12" y="187" fill="#17283c" font-family="Consolas,monospace" font-size="18">credential_env</text>
+    <text x="187" y="187" fill="#304861" font-family="Consolas,monospace" font-size="17">varchar(100)</text>
+    <text x="458" y="187" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold" />
+    <text x="12" y="213" fill="#17283c" font-family="Consolas,monospace" font-size="18">scenario</text>
+    <text x="187" y="213" fill="#304861" font-family="Consolas,monospace" font-size="17">varchar(10)</text>
+    <text x="458" y="213" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold" />
+  </g>
+  <g id="router_bills" transform="translate(566 735)">
+    <rect width="468" height="251" fill="#ffffff" stroke="#9eb0c5" rx="4" />
+    <rect width="468" height="37" fill="#243f63" rx="3" />
+    <text x="12" y="26" fill="#ffffff" font-family="Consolas,monospace" font-size="23" font-weight="bold">router_bills</text>
+    <text x="12" y="57" fill="#17283c" font-family="Consolas,monospace" font-size="18">id</text>
+    <text x="187" y="57" fill="#304861" font-family="Consolas,monospace" font-size="17">bigint</text>
+    <text x="458" y="57" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold">PK</text>
+    <rect x="1" y="63" width="466" height="26" fill="#f2f5f8" />
+    <text x="12" y="83" fill="#17283c" font-family="Consolas,monospace" font-size="18">input_rate</text>
+    <text x="187" y="83" fill="#304861" font-family="Consolas,monospace" font-size="17">decimal(12,6)</text>
+    <text x="458" y="83" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold" />
+    <text x="12" y="109" fill="#17283c" font-family="Consolas,monospace" font-size="18">output_rate</text>
+    <text x="187" y="109" fill="#304861" font-family="Consolas,monospace" font-size="17">decimal(12,6)</text>
+    <text x="458" y="109" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold" />
+    <rect x="1" y="115" width="466" height="26" fill="#f2f5f8" />
+    <text x="12" y="135" fill="#17283c" font-family="Consolas,monospace" font-size="18">input_tokens</text>
+    <text x="187" y="135" fill="#304861" font-family="Consolas,monospace" font-size="17">int unsigned</text>
+    <text x="458" y="135" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold" />
+    <text x="12" y="161" fill="#17283c" font-family="Consolas,monospace" font-size="18">output_tokens</text>
+    <text x="187" y="161" fill="#304861" font-family="Consolas,monospace" font-size="17">int unsigned</text>
+    <text x="458" y="161" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold" />
+    <rect x="1" y="167" width="466" height="26" fill="#f2f5f8" />
+    <text x="12" y="187" fill="#17283c" font-family="Consolas,monospace" font-size="18">amount</text>
+    <text x="187" y="187" fill="#304861" font-family="Consolas,monospace" font-size="17">decimal(28,12)</text>
+    <text x="458" y="187" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold" />
+    <text x="12" y="213" fill="#17283c" font-family="Consolas,monospace" font-size="18">settled_at</text>
+    <text x="187" y="213" fill="#304861" font-family="Consolas,monospace" font-size="17">datetime(6)</text>
+    <text x="458" y="213" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold" />
+    <rect x="1" y="219" width="466" height="26" fill="#f2f5f8" />
+    <text x="12" y="239" fill="#17283c" font-family="Consolas,monospace" font-size="18">log_id</text>
+    <text x="187" y="239" fill="#304861" font-family="Consolas,monospace" font-size="17">bigint</text>
+    <text x="458" y="239" fill="#1e5b72" text-anchor="end" font-family="Arial,sans-serif" font-size="15" font-weight="bold">FK UQ</text>
+  </g>
+  <g font-family="Arial,sans-serif" font-size="18" fill="#233e5c">
+    <line x1="10" y1="1002" x2="1034" y2="1002" stroke="#cad4df" />
+    <text x="12" y="1030">PK = primary key     ·     FK = foreign key     ·     UQ = unique     ·     ? = nullable</text>
+    <g stroke="#426187" stroke-width="2.4" fill="none">
+      <line x1="12" y1="1056" x2="50" y2="1056" />
+      <g transform="translate(12 1056) rotate(0)">
+        <line x1="6" y1="-7" x2="6" y2="7" />
+        <line x1="13" y1="-7" x2="13" y2="7" />
+      </g>
+    </g>
+    <text x="61" y="1062">Exactly one</text>
+    <g stroke="#426187" stroke-width="2.4" fill="none">
+      <line x1="258" y1="1056" x2="296" y2="1056" />
+      <g transform="translate(258 1056) rotate(0)">
+        <path d="M 0 -8 L 13 0 L 0 8" fill="none" />
+        <circle cx="20" cy="0" r="4.5" fill="white" />
+      </g>
+    </g>
+    <text x="307" y="1062">Zero or more</text>
+    <g stroke="#426187" stroke-width="2.4" fill="none">
+      <line x1="550" y1="1056" x2="588" y2="1056" />
+      <g transform="translate(550 1056) rotate(0)">
+        <line x1="7" y1="-7" x2="7" y2="7" />
+        <circle cx="20" cy="0" r="4.5" fill="white" />
+      </g>
+    </g>
+    <text x="599" y="1062">Zero or one</text>
+  </g>
+</svg>

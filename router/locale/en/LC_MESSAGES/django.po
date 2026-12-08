@@ -1,0 +1,706 @@
+# CPS3740 LLM Router console translations.
+msgid ""
+msgstr ""
+"Project-Id-Version: CPS3740 LLM Router\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-08 21:08+0800\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: forms.py:41
+msgid "Leave the credential variable blank for a mock upstream."
+msgstr "Leave the credential variable blank for a mock upstream."
+
+#: forms.py:44
+msgid "Leave this field blank. The server manages subscription authorization."
+msgstr "Leave this field blank. The server manages subscription authorization."
+
+#: forms.py:46
+msgid "Select the default success scenario for a subscription upstream."
+msgstr "Select the default success scenario for a subscription upstream."
+
+#: forms.py:49
+msgid "Enter the name of the server environment variable."
+msgstr "Enter the name of the server environment variable."
+
+#: forms.py:51
+msgid "Select the default success scenario for an OpenAI upstream."
+msgstr "Select the default success scenario for an OpenAI upstream."
+
+#: forms.py:56
+msgid "Owner"
+msgstr "Owner"
+
+#: forms.py:57 forms.py:61 models.py:92 models.py:129 views.py:67
+msgid "Name"
+msgstr "Name"
+
+#: forms.py:72
+msgid "This key has been revoked. Issue a new key to restore access."
+msgstr "This key has been revoked. Issue a new key to restore access."
+
+#: forms.py:77
+msgid "Search"
+msgstr "Search"
+
+#: forms.py:81 models.py:40 templates/router/reports.html:9 views.py:43
+#: views.py:49 views.py:54 views.py:67 views.py:372 views.py:376 views.py:391
+msgid "User"
+msgstr "User"
+
+#: forms.py:82 models.py:65 templates/router/reports.html:9 views.py:43
+#: views.py:49 views.py:58 views.py:372 views.py:376 views.py:384
+msgid "Model"
+msgstr "Model"
+
+#: forms.py:84 models.py:132 models.py:166 views.py:43 views.py:54 views.py:58
+#: views.py:63 views.py:67
+msgid "Status"
+msgstr "Status"
+
+#: forms.py:84
+msgid "All statuses"
+msgstr "All statuses"
+
+#: forms.py:87 models.py:164 views.py:376
+msgid "Usage source"
+msgstr "Usage source"
+
+#: forms.py:87
+msgid "All sources"
+msgstr "All sources"
+
+#: forms.py:89
+msgid "Start date"
+msgstr "Start date"
+
+#: forms.py:90
+msgid "End date"
+msgstr "End date"
+
+#: forms.py:100
+msgid "End date must be on or after the start date."
+msgstr "End date must be on or after the start date."
+
+#: models.py:26
+msgid "Standard user"
+msgstr "Standard user"
+
+#: models.py:27
+msgid "Administrator"
+msgstr "Administrator"
+
+#: models.py:30 views.py:54
+msgid "Username"
+msgstr "Username"
+
+#: models.py:32 views.py:54
+msgid "Role"
+msgstr "Role"
+
+#: models.py:33 models.py:59 models.py:94 templates/router/enabled.html:2
+#: views.py:367
+msgid "Enabled"
+msgstr "Enabled"
+
+#: models.py:34 views.py:54
+msgid "Registered at"
+msgstr "Registered at"
+
+#: models.py:56 views.py:58
+msgid "Model ID"
+msgstr "Model ID"
+
+#: models.py:57
+msgid "Enter a valid model ID."
+msgstr "Enter a valid model ID."
+
+#: models.py:60 models.py:206
+msgid "Input rate per million tokens"
+msgstr "Input rate per million tokens"
+
+#: models.py:61 models.py:207
+msgid "Output rate per million tokens"
+msgstr "Output rate per million tokens"
+
+#: models.py:82
+msgid "OpenAI API"
+msgstr "OpenAI API"
+
+#: models.py:83
+msgid "Mock"
+msgstr "Mock"
+
+#: models.py:84
+msgid "ChatGPT subscription"
+msgstr "ChatGPT subscription"
+
+#: models.py:87 models.py:154
+msgid "Success"
+msgstr "Success"
+
+#: models.py:88 models.py:155
+msgid "Timeout"
+msgstr "Timeout"
+
+#: models.py:89 models.py:156
+msgid "Upstream error"
+msgstr "Upstream error"
+
+#: models.py:90
+msgid "Slow stream"
+msgstr "Slow stream"
+
+#: models.py:93 views.py:63
+msgid "Type"
+msgstr "Type"
+
+#: models.py:95 templates/router/list.html:23
+msgid "Current upstream"
+msgstr "Current upstream"
+
+#: models.py:97
+msgid "Credential environment variable"
+msgstr "Credential environment variable"
+
+#: models.py:98
+msgid "Use OPENAI_API_KEY or OPENAI_<PROJECT>_API_KEY."
+msgstr "Use OPENAI_API_KEY or OPENAI_<PROJECT>_API_KEY."
+
+#: models.py:100 views.py:63
+msgid "Mock scenario"
+msgstr "Mock scenario"
+
+#: models.py:104 views.py:62 views.py:372
+msgid "Upstream account"
+msgstr "Upstream account"
+
+#: models.py:125
+msgid "Active"
+msgstr "Active"
+
+#: models.py:126
+msgid "Revoked"
+msgstr "Revoked"
+
+#: models.py:130 templates/router/issued.html:14 views.py:67
+msgid "Key prefix"
+msgstr "Key prefix"
+
+#: models.py:133 views.py:67
+msgid "Issued at"
+msgstr "Issued at"
+
+#: models.py:134
+msgid "Revoked at"
+msgstr "Revoked at"
+
+#: models.py:138 templates/router/issued.html:11 views.py:67 views.py:372
+msgid "API key"
+msgstr "API key"
+
+#: models.py:153
+msgid "Forwarding"
+msgstr "Forwarding"
+
+#: models.py:157
+msgid "Client disconnected"
+msgstr "Client disconnected"
+
+#: models.py:159 views.py:43 views.py:49 views.py:373
+msgid "Request ID"
+msgstr "Request ID"
+
+#: models.py:165 views.py:44
+msgid "Requested at"
+msgstr "Requested at"
+
+#: models.py:167
+msgid "Latency (ms)"
+msgstr "Latency (ms)"
+
+#: models.py:168 models.py:208 templates/router/detail.html:29
+#: templates/router/reports.html:10
+msgid "Input tokens"
+msgstr "Input tokens"
+
+#: models.py:169 models.py:209 templates/router/detail.html:30
+#: templates/router/reports.html:10
+msgid "Output tokens"
+msgstr "Output tokens"
+
+#: models.py:170
+msgid "Cached input tokens"
+msgstr "Cached input tokens"
+
+#: models.py:174 views.py:42
+msgid "Access log"
+msgstr "Access log"
+
+#: models.py:210 templates/router/reports.html:12 views.py:50
+msgid "Simulated amount (USD)"
+msgstr "Simulated amount (USD)"
+
+#: models.py:211 views.py:50
+msgid "Settled at"
+msgstr "Settled at"
+
+#: models.py:215 views.py:48
+msgid "Simulated bill"
+msgstr "Simulated bill"
+
+#: templates/400.html:3 templates/400.html:4
+msgid "Invalid request"
+msgstr "Invalid request"
+
+#: templates/400.html:5
+msgid "Check the address or return to the console."
+msgstr "Check the address or return to the console."
+
+#: templates/403.html:3 templates/403.html:4
+msgid "Permission denied"
+msgstr "Permission denied"
+
+#: templates/403.html:5
+msgid "Your account cannot open this page."
+msgstr "Your account cannot open this page."
+
+#: templates/404.html:3 templates/404.html:4
+msgid "Page not found"
+msgstr "Page not found"
+
+#: templates/404.html:5
+msgid "This page or record could not be found."
+msgstr "This page or record could not be found."
+
+#: templates/500.html:3 templates/500.html:4
+msgid "Server error"
+msgstr "Server error"
+
+#: templates/500.html:5
+msgid "The server could not complete the request."
+msgstr "The server could not complete the request."
+
+#: templates/router/auth.html:3
+msgid "Register"
+msgstr "Register"
+
+#: templates/router/auth.html:3 templates/router/auth.html:13
+#: templates/router/auth.html:15
+msgid "Sign in"
+msgstr "Sign in"
+
+#: templates/router/auth.html:6 templates/router/base.html:17
+msgid "CPS3740 Database Project"
+msgstr "CPS3740 Database Project"
+
+#: templates/router/auth.html:9
+msgid "Create an account"
+msgstr "Create an account"
+
+#: templates/router/auth.html:9
+msgid "Sign in to the console"
+msgstr "Sign in to the console"
+
+#: templates/router/auth.html:13
+msgid "Register and sign in"
+msgstr "Register and sign in"
+
+#: templates/router/auth.html:15
+msgid "Already have an account?"
+msgstr "Already have an account?"
+
+#: templates/router/auth.html:15
+msgid "New here?"
+msgstr "New here?"
+
+#: templates/router/auth.html:15
+msgid "Register an account"
+msgstr "Register an account"
+
+#: templates/router/base.html:18
+msgid "Console"
+msgstr "Console"
+
+#: templates/router/base.html:19 templates/router/base.html:33
+msgid "Admin console"
+msgstr "Admin console"
+
+#: templates/router/base.html:19
+msgid "My workspace"
+msgstr "My workspace"
+
+#: templates/router/base.html:24
+msgid "Usage reports"
+msgstr "Usage reports"
+
+#: templates/router/base.html:25 views.py:77
+msgid "User Usage"
+msgstr "User Usage"
+
+#: templates/router/base.html:26 views.py:77
+msgid "Model Usage"
+msgstr "Model Usage"
+
+#: templates/router/base.html:33
+msgid "User console"
+msgstr "User console"
+
+#: templates/router/base.html:38
+msgid "Sign out"
+msgstr "Sign out"
+
+#: templates/router/detail.html:4 templates/router/detail.html:7
+#, python-format
+msgid "%(record)s details"
+msgstr "%(record)s details"
+
+#: templates/router/detail.html:6
+msgid "← Back"
+msgstr "← Back"
+
+#: templates/router/detail.html:9
+msgid "Edit record"
+msgstr "Edit record"
+
+#: templates/router/detail.html:15
+msgid "View matching bill →"
+msgstr "View matching bill →"
+
+#: templates/router/detail.html:15
+msgid "No bill yet"
+msgstr "No bill yet"
+
+#: templates/router/detail.html:17
+msgid "View matching request →"
+msgstr "View matching request →"
+
+#: templates/router/detail.html:24
+msgid "Percentages use the total known tokens for this record. Costs come from settled simulated bills."
+msgstr "Percentages use the total known tokens for this record. Costs come from settled simulated bills."
+
+#: templates/router/detail.html:31
+msgid "Total tokens"
+msgstr "Total tokens"
+
+#: templates/router/detail.html:32
+msgid "Usage share"
+msgstr "Usage share"
+
+#: templates/router/detail.html:33
+msgid "Simulated cost (USD)"
+msgstr "Simulated cost (USD)"
+
+#: templates/router/detail.html:46
+msgid "No requests recorded."
+msgstr "No requests recorded."
+
+#: templates/router/enabled.html:2 views.py:367
+msgid "Disabled"
+msgstr "Disabled"
+
+#: templates/router/error.html:8
+msgid "Return to the console"
+msgstr "Return to the console"
+
+#: templates/router/inline_form.html:13
+msgid "Issue key"
+msgstr "Issue key"
+
+#: templates/router/inline_form.html:13
+msgid "Save"
+msgstr "Save"
+
+#: templates/router/inline_form.html:14 templates/router/list.html:64
+msgid "Cancel"
+msgstr "Cancel"
+
+#: templates/router/issued.html:3 templates/router/issued.html:6
+msgid "API key issued"
+msgstr "API key issued"
+
+#: templates/router/issued.html:5
+msgid "← API keys"
+msgstr "← API keys"
+
+#: templates/router/issued.html:10
+msgid "Copy your key now. After you leave this page, the console shows only its prefix."
+msgstr "Copy your key now. After you leave this page, the console shows only its prefix."
+
+#: templates/router/issued.html:15
+msgid "Could not switch languages. Please try again."
+msgstr "Could not switch languages. Please try again."
+
+#: templates/router/issued.html:16
+msgid "Back to API keys"
+msgstr "Back to API keys"
+
+#: templates/router/language_selector.html:3
+msgid "Language"
+msgstr "Language"
+
+#: templates/router/list.html:8
+msgid "Review request status, latency and token usage. Costs come from the matching simulated bills in USD."
+msgstr "Review request status, latency and token usage. Costs come from the matching simulated bills in USD."
+
+#: templates/router/list.html:9
+msgid "Token usage and simulated charges for each settled request."
+msgstr "Token usage and simulated charges for each settled request."
+
+#: templates/router/list.html:10
+msgid "Issue a key to connect Codex CLI to the router."
+msgstr "Issue a key to connect Codex CLI to the router."
+
+#: templates/router/list.html:13
+msgid "Issue a key"
+msgstr "Issue a key"
+
+#: templates/router/list.html:13
+#, python-format
+msgid "Add %(record)s"
+msgstr "Add %(record)s"
+
+#: templates/router/list.html:19 templates/router/reports.html:10
+msgid "Requests"
+msgstr "Requests"
+
+#: templates/router/list.html:20
+msgid "Successful requests"
+msgstr "Successful requests"
+
+#: templates/router/list.html:21
+msgid "Known tokens"
+msgstr "Known tokens"
+
+#: templates/router/list.html:24
+msgid "None selected"
+msgstr "None selected"
+
+#: templates/router/list.html:32
+#, python-format
+msgid "Filter %(records)s"
+msgstr "Filter %(records)s"
+
+#: templates/router/list.html:36
+msgid "Apply filters"
+msgstr "Apply filters"
+
+#: templates/router/list.html:37
+msgid "Clear"
+msgstr "Clear"
+
+#: templates/router/list.html:46
+msgid "Actions"
+msgstr "Actions"
+
+#: templates/router/list.html:62
+#, python-format
+msgid "Remove this %(record)s? Records with history will be disabled or revoked."
+msgstr "Remove this %(record)s? Records with history will be disabled or revoked."
+
+#: templates/router/list.html:63
+msgid "Confirm removal"
+msgstr "Confirm removal"
+
+#: templates/router/list.html:70
+msgid "No records match these filters."
+msgstr "No records match these filters."
+
+#: templates/router/list.html:71
+msgid "No access logs yet. Make a model request to see it here."
+msgstr "No access logs yet. Make a model request to see it here."
+
+#: templates/router/list.html:72
+msgid "No simulated bills yet. Bills appear when a request returns billable token usage."
+msgstr "No simulated bills yet. Bills appear when a request returns billable token usage."
+
+#: templates/router/list.html:73
+msgid "No API keys yet. Issue a key to call the API."
+msgstr "No API keys yet. Issue a key to call the API."
+
+#: templates/router/list.html:74 templates/router/reports.html:31
+msgid "No records yet."
+msgstr "No records yet."
+
+#: templates/router/pagination.html:3
+#, python-format
+msgid "%(total)s record"
+msgid_plural "%(total)s records"
+msgstr[0] "%(total)s record"
+msgstr[1] "%(total)s records"
+
+#: templates/router/pagination.html:5
+msgid "Pagination"
+msgstr "Pagination"
+
+#: templates/router/pagination.html:6
+msgid "Previous"
+msgstr "Previous"
+
+#: templates/router/pagination.html:7
+#, python-format
+msgid "Page %(current)s of %(pages)s"
+msgstr "Page %(current)s of %(pages)s"
+
+#: templates/router/pagination.html:8
+msgid "Next"
+msgstr "Next"
+
+#: templates/router/reports.html:5
+msgid "Request counts, known token usage and settled charges."
+msgstr "Request counts, known token usage and settled charges."
+
+#: templates/router/reports.html:14 views.py:44
+msgid "Input cost"
+msgstr "Input cost"
+
+#: templates/router/reports.html:15 views.py:44
+msgid "Output cost"
+msgstr "Output cost"
+
+#: templates/router/reports.html:16 views.py:44
+msgid "Total cost"
+msgstr "Total cost"
+
+#: templates/router/row.html:2 templates/router/row.html:11 views.py:365
+msgid "Unknown"
+msgstr "Unknown"
+
+#: templates/router/row.html:32
+msgid "Current"
+msgstr "Current"
+
+#: templates/router/row.html:44
+msgid "Details"
+msgstr "Details"
+
+#: templates/router/row.html:46
+msgid "Edit"
+msgstr "Edit"
+
+#: templates/router/row.html:47
+msgid "Remove"
+msgstr "Remove"
+
+#: templates/router/row.html:53
+msgid "Select upstream"
+msgstr "Select upstream"
+
+#: templates/router/row.html:55
+msgid "Revoke"
+msgstr "Revoke"
+
+#: views.py:42
+msgid "Access logs"
+msgstr "Access logs"
+
+#: views.py:43 views.py:49
+msgid "Source"
+msgstr "Source"
+
+#: views.py:43 views.py:49
+msgid "Tokens in / out"
+msgstr "Tokens in / out"
+
+#: views.py:44
+msgid "Latency"
+msgstr "Latency"
+
+#: views.py:48
+msgid "Simulated bills"
+msgstr "Simulated bills"
+
+#: views.py:54
+msgid "Users"
+msgstr "Users"
+
+#: views.py:58
+msgid "Models"
+msgstr "Models"
+
+#: views.py:58
+msgid "Input rate / million"
+msgstr "Input rate / million"
+
+#: views.py:58
+msgid "Output rate / million"
+msgstr "Output rate / million"
+
+#: views.py:62
+msgid "Upstream accounts"
+msgstr "Upstream accounts"
+
+#: views.py:63
+msgid "Upstream name"
+msgstr "Upstream name"
+
+#: views.py:63
+msgid "Credential variable"
+msgstr "Credential variable"
+
+#: views.py:67
+msgid "API keys"
+msgstr "API keys"
+
+#: views.py:83
+msgid "Unsupported language."
+msgstr "Unsupported language."
+
+#: views.py:105
+msgid "This username is already in use."
+msgstr "This username is already in use."
+
+#: views.py:178
+msgid "Record deleted."
+msgstr "Record deleted."
+
+#: views.py:182
+msgid "Key revoked. Its request history is preserved."
+msgstr "Key revoked. Its request history is preserved."
+
+#: views.py:190
+msgid "Record disabled. Its historical links are preserved."
+msgstr "Record disabled. Its historical links are preserved."
+
+#: views.py:236
+msgid "Current upstream changed."
+msgstr "Current upstream changed."
+
+#: views.py:238
+msgid "Enable this upstream before selecting it."
+msgstr "Enable this upstream before selecting it."
+
+#: views.py:246
+msgid "Use another administrator account to manage this account."
+msgstr "Use another administrator account to manage this account."
+
+#: views.py:249
+msgid "Key revoked."
+msgstr "Key revoked."
+
+#: views.py:267
+msgid "Use another administrator account to change this account's role or active status."
+msgstr "Use another administrator account to change this account's role or active status."
+
+#: views.py:281
+msgid "This record conflicts with existing data. Check the values and try again."
+msgstr "This record conflicts with existing data. Check the values and try again."
+
+#: views.py:283
+msgid "Record saved."
+msgstr "Record saved."
+
+#: views.py:373
+msgid "Last login"
+msgstr "Last login"
+
+#: views.py:384
+msgid "Usage by model"
+msgstr "Usage by model"
+
+#: views.py:391
+msgid "Usage by user"
+msgstr "Usage by user"

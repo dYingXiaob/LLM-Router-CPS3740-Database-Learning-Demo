@@ -1,0 +1,48 @@
+router_access_logs	id	bigint	NO	PRI
+router_access_logs	request_id	char(32)	NO	UNI
+router_access_logs	source	varchar(10)	NO	
+router_access_logs	requested_at	datetime(6)	NO	MUL
+router_access_logs	status	varchar(16)	NO	
+router_access_logs	elapsed_ms	int unsigned	YES	
+router_access_logs	input_tokens	int unsigned	YES	
+router_access_logs	output_tokens	int unsigned	YES	
+router_access_logs	cached_tokens	int unsigned	YES	
+router_access_logs	user_id	bigint	NO	MUL
+router_access_logs	api_key_id	bigint	NO	MUL
+router_access_logs	model_id	bigint	NO	MUL
+router_access_logs	upstream_id	bigint	NO	MUL
+router_api_keys	id	bigint	NO	PRI
+router_api_keys	name	varchar(100)	NO	
+router_api_keys	prefix	varchar(20)	NO	
+router_api_keys	digest	varchar(64)	NO	UNI
+router_api_keys	status	varchar(10)	NO	
+router_api_keys	created_at	datetime(6)	NO	
+router_api_keys	revoked_at	datetime(6)	YES	
+router_api_keys	user_id	bigint	NO	MUL
+router_bills	id	bigint	NO	PRI
+router_bills	input_rate	decimal(12,6)	NO	
+router_bills	output_rate	decimal(12,6)	NO	
+router_bills	input_tokens	int unsigned	NO	
+router_bills	output_tokens	int unsigned	NO	
+router_bills	amount	decimal(28,12)	NO	
+router_bills	settled_at	datetime(6)	NO	
+router_bills	log_id	bigint	NO	UNI
+router_models	id	bigint	NO	PRI
+router_models	slug	varchar(100)	NO	UNI
+router_models	enabled	tinyint(1)	NO	
+router_models	input_rate	decimal(12,6)	NO	
+router_models	output_rate	decimal(12,6)	NO	
+router_upstreams	id	bigint	NO	PRI
+router_upstreams	name	varchar(100)	NO	UNI
+router_upstreams	kind	varchar(10)	NO	
+router_upstreams	enabled	tinyint(1)	NO	
+router_upstreams	selected	smallint unsigned	YES	UNI
+router_upstreams	credential_env	varchar(100)	NO	
+router_upstreams	scenario	varchar(10)	NO	
+router_users	id	bigint	NO	PRI
+router_users	password	varchar(128)	NO	
+router_users	last_login	datetime(6)	YES	
+router_users	username	varchar(150)	NO	UNI
+router_users	role	varchar(10)	NO	
+router_users	is_active	tinyint(1)	NO	
+router_users	created_at	datetime(6)	NO	

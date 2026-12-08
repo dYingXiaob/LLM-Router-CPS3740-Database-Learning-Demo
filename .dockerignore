@@ -8,3 +8,4 @@
 !router/**
 **/__pycache__
 **/*.pyc
+**/*.mo

@@ -1,13 +1,19 @@
 {% extends "router/base.html" %}
-{% block title %}密钥已签发 · LLM Router{% endblock %}
+{% load i18n static %}
+{% block title %}{% translate "API key issued" %} · LLM Router{% endblock %}
 {% block content %}
-<a class="back" href="{% url 'entity' 'keys' %}">← API 密钥</a>
-<div class="page-head"><h1>密钥已签发</h1></div>
-<section class="panel detail secret-panel">
+<a class="back" href="{% url 'entity' 'keys' %}">{% translate "← API keys" %}</a>
+<div class="page-head"><h1>{% translate "API key issued" %}</h1></div>
+<section class="panel detail secret-panel" data-receipt-url="{{ language_next }}">
     <h2>{{ key.name }}</h2>
-    <p class="muted">请现在复制密钥。离开此页面后，控制台只会显示密钥前缀。</p>
-    <label for="secret">API 密钥</label>
-    <input class="secret" id="secret" type="text" value="{{ secret }}" readonly spellcheck="false" autocomplete="off">
-    <a class="button primary" href="{% url 'entity' 'keys' %}">返回密钥列表</a>
+    <div id="one-time-key"{% if not secret %} hidden{% endif %}>
+        <p class="muted">{% translate "Copy your key now. After you leave this page, the console shows only its prefix." %}</p>
+        <label for="secret">{% translate "API key" %}</label>
+        <input class="secret" id="secret" type="text" value="{{ secret|default_if_none:'' }}" readonly spellcheck="false" autocomplete="off">
+    </div>
+    <p id="issued-prefix" class="muted"{% if secret %} hidden{% endif %}>{% translate "Key prefix" %} <code>{{ key.prefix }}…</code></p>
+    <p id="language-error" role="alert" hidden>{% translate "Could not switch languages. Please try again." %}</p>
+    <a class="button primary" href="{% url 'entity' 'keys' %}">{% translate "Back to API keys" %}</a>
 </section>
+<script type="module" src="{% static 'router/issued-language.js' %}"></script>
 {% endblock %}

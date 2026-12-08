@@ -1,39 +1,40 @@
 {% extends "router/base.html" %}
+{% load i18n %}
 {% block title %}{{ entity.title }} · LLM Router{% endblock %}
 {% block content %}
 <div class="page-head">
     <div>
         <h1>{{ entity.title }}</h1>
-        {% if section == 'logs' %}<p>查询每次转发的请求状态、耗时与 Token 用量。费用以请求对应的模拟账单为准（USD）。</p>{% endif %}
-        {% if section == 'bills' %}<p>按请求结算的 Token 用量与课程演示费用。</p>{% endif %}
-        {% if section == 'keys' and not request.user.is_staff %}<p>签发密钥后，可在 Codex CLI 连接中转站。</p>{% endif %}
+        {% if section == 'logs' %}<p>{% translate "Review request status, latency and token usage. Costs come from the matching simulated bills in USD." %}</p>{% endif %}
+        {% if section == 'bills' %}<p>{% translate "Token usage and simulated charges for each settled request." %}</p>{% endif %}
+        {% if section == 'keys' and not request.user.is_staff %}<p>{% translate "Issue a key to connect Codex CLI to the router." %}</p>{% endif %}
     </div>
     {% if entity.create_form %}
-    <a class="button primary" href="?{% if query %}{{ query }}&amp;{% endif %}mode=create#inline-new"><span aria-hidden="true">＋</span> {% if section == 'keys' %}签发密钥{% else %}新增{{ entity.singular }}{% endif %}</a>
+    <a class="button primary" href="?{% if query %}{{ query }}&amp;{% endif %}mode=create#inline-new"><span aria-hidden="true">＋</span> {% if section == 'keys' %}{% translate "Issue a key" %}{% else %}{% blocktranslate with record=entity.singular %}Add {{ record }}{% endblocktranslate %}{% endif %}</a>
     {% endif %}
 </div>
 
 {% if metrics %}
 <div class="metrics">
-    <div class="metric"><span>请求次数</span><strong>{{ metrics.requests }}</strong></div>
-    <div class="metric"><span>成功请求</span><strong>{{ metrics.successful }}</strong></div>
-    <div class="metric"><span>已知 Token 用量</span><strong>{{ metrics.tokens }}</strong></div>
+    <div class="metric"><span>{% translate "Requests" %}</span><strong>{{ metrics.requests }}</strong></div>
+    <div class="metric"><span>{% translate "Successful requests" %}</span><strong>{{ metrics.successful }}</strong></div>
+    <div class="metric"><span>{% translate "Known tokens" %}</span><strong>{{ metrics.tokens }}</strong></div>
     {% if request.user.is_staff %}
-    <a class="metric upstream-metric" href="{% url 'entity' 'upstreams' %}"><span>当前上游 <span aria-hidden="true">↗</span></span>
-        <strong>{% if selected %}<i class="small-dot"></i>{{ selected.name }}{% else %}未选择{% endif %}</strong>
+    <a class="metric upstream-metric" href="{% url 'entity' 'upstreams' %}"><span>{% translate "Current upstream" %} <span aria-hidden="true">↗</span></span>
+        <strong>{% if selected %}<i class="small-dot"></i>{{ selected.name }}{% else %}{% translate "None selected" %}{% endif %}</strong>
         {% if selected %}<small>{% if selected.kind == 'mock' %}{{ selected.get_scenario_display }}{% else %}{{ selected.get_kind_display }}{% endif %}</small>{% endif %}
     </a>
     {% endif %}
 </div>
 {% endif %}
 
-<section class="panel records">
-    <form method="get" class="filter-form" aria-label="筛选{{ entity.title }}">
+<section class="panel records{% if section == 'logs' and request.user.is_staff %} admin-logs{% endif %}">
+    <form method="get" class="filter-form" aria-label='{% blocktranslate with records=entity.title %}Filter {{ records }}{% endblocktranslate %}'>
         {% for field in filter_form %}
         <div class="filter-field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
         {% endfor %}
-        <button class="button" type="submit">查询</button>
-        {% if query %}<a class="button quiet" href="{% url 'entity' section %}">清除</a>{% endif %}
+        <button class="button" type="submit">{% translate "Apply filters" %}</button>
+        {% if query %}<a class="button quiet" href="{% url 'entity' section %}">{% translate "Clear" %}</a>{% endif %}
     </form>
     {% if filter_form.non_field_errors %}{{ filter_form.non_field_errors }}{% endif %}
     <div class="table-scroll">
@@ -42,7 +43,7 @@
                 {% for heading in entity.headers %}
                 <th scope="col"{% if forloop.counter in entity.right_aligned_columns %} class="align-right"{% endif %}>{{ heading }}</th>
                 {% endfor %}
-                <th scope="col" class="actions-heading">操作</th>
+                <th scope="col" class="actions-heading">{% translate "Actions" %}</th>
             </tr></thead>
             <tbody>
                 {% if mode == 'create' and edit_form %}
@@ -58,19 +59,19 @@
                     <form method="post" class="confirm">{% csrf_token %}
                         <input name="action" type="hidden" value="remove">
                         <input name="pk" type="hidden" value="{{ row.pk }}">
-                        <span>确认移除此{{ entity.singular }}？有历史关联的记录会停用或撤销。</span>
-                        <button class="button danger" type="submit">确认移除</button>
-                        <a class="button quiet" href="?{{ query }}">取消</a>
+                        <span>{% blocktranslate with record=entity.singular %}Remove this {{ record }}? Records with history will be disabled or revoked.{% endblocktranslate %}</span>
+                        <button class="button danger" type="submit">{% translate "Confirm removal" %}</button>
+                        <a class="button quiet" href="?{{ query }}">{% translate "Cancel" %}</a>
                     </form>
                 </td></tr>
                 {% endif %}
                 {% empty %}
                 <tr><td colspan="20" class="empty">
-                    {% if query %}没有符合筛选条件的记录。
-                    {% elif section == 'logs' %}暂时没有访问日志。完成一次模型调用后，记录将显示在这里。
-                    {% elif section == 'bills' %}暂时没有模拟账单。收到可结算的 Token 用量后，账单将显示在这里。
-                    {% elif section == 'keys' %}还没有 API 密钥。签发一把密钥即可调用 API。
-                    {% else %}暂时没有记录。{% endif %}
+                    {% if query %}{% translate "No records match these filters." %}
+                    {% elif section == 'logs' %}{% translate "No access logs yet. Make a model request to see it here." %}
+                    {% elif section == 'bills' %}{% translate "No simulated bills yet. Bills appear when a request returns billable token usage." %}
+                    {% elif section == 'keys' %}{% translate "No API keys yet. Issue a key to call the API." %}
+                    {% else %}{% translate "No records yet." %}{% endif %}
                 </td></tr>
                 {% endfor %}
             </tbody>

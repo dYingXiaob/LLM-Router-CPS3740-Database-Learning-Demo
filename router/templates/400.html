@@ -1,0 +1,5 @@
+{% extends "router/error.html" %}
+{% load i18n %}
+{% block title %}{% translate "Invalid request" %} · LLM Router{% endblock %}
+{% block error_title %}{% translate "Invalid request" %}{% endblock %}
+{% block error_message %}{% translate "Check the address or return to the console." %}{% endblock %}

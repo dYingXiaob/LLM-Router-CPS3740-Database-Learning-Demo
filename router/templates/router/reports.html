@@ -1,18 +1,19 @@
 {% extends "router/base.html" %}
+{% load i18n %}
 {% block title %}{{ title }} · LLM Router{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>{{ title }}</h1><p>汇总访问次数、已知 Token 用量和已结算费用。</p></div></div>
+<div class="page-head"><div><h1>{{ title }}</h1><p>{% translate "Request counts, known token usage and settled charges." %}</p></div></div>
 <section class="panel records">
     <div class="table-scroll"><table>
         <thead><tr>
-            <th scope="col">{% if theme == 'users' %}用户{% else %}模型{% endif %}</th>
-            <th scope="col">请求次数</th><th scope="col">输入 Token</th><th scope="col">输出 Token</th>
+            <th scope="col">{% if theme == 'users' %}{% translate "User" %}{% else %}{% translate "Model" %}{% endif %}</th>
+            <th scope="col">{% translate "Requests" %}</th><th scope="col">{% translate "Input tokens" %}</th><th scope="col">{% translate "Output tokens" %}</th>
             {% if theme == 'users' %}
-            <th scope="col" class="align-right">模拟金额 (USD)</th>
+            <th scope="col" class="align-right">{% translate "Simulated amount (USD)" %}</th>
             {% else %}
-            <th scope="col" class="align-right">输入费用</th>
-            <th scope="col" class="align-right">输出费用</th>
-            <th scope="col" class="align-right">总费用</th>
+            <th scope="col" class="align-right">{% translate "Input cost" %}</th>
+            <th scope="col" class="align-right">{% translate "Output cost" %}</th>
+            <th scope="col" class="align-right">{% translate "Total cost" %}</th>
             {% endif %}
         </tr></thead>
         <tbody>
@@ -27,7 +28,7 @@
             <td class="number align-right">${{ row.cost|floatformat:5 }}</td>
         </tr>
         {% empty %}
-        <tr><td class="empty" colspan="{% if theme == 'models' %}7{% else %}5{% endif %}">暂时没有记录。</td></tr>
+        <tr><td class="empty" colspan="{% if theme == 'models' %}7{% else %}5{% endif %}">{% translate "No records yet." %}</td></tr>
         {% endfor %}
         </tbody>
     </table></div>
