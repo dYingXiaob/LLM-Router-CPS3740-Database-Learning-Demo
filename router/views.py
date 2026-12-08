@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
+from decimal import Decimal
 
 from django.contrib import messages
 from django.contrib.auth import login
@@ -8,7 +9,7 @@ from django.contrib.auth.views import LoginView
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
-from django.db.models import Count, ProtectedError, Q, Sum
+from django.db.models import Count, F, ProtectedError, Q, Sum
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -345,8 +346,17 @@ def reports(request):
         input_total=Sum("accesslog__input_tokens", default=0),
         output_total=Sum("accesslog__output_tokens", default=0),
         cost=Sum("accesslog__bill__amount", default=0),
-    ).order_by("-calls", "pk")
-    rows = Paginator(rows, 20).get_page(request.GET.get("page"))
+    )
+    if theme == "models":
+        rows = rows.annotate(
+            input_cost=Sum(
+                F("accesslog__bill__input_tokens") * F("accesslog__bill__input_rate"), default=0,
+            ) * Decimal("0.000001"),
+            output_cost=Sum(
+                F("accesslog__bill__output_tokens") * F("accesslog__bill__output_rate"), default=0,
+            ) * Decimal("0.000001"),
+        )
+    rows = Paginator(rows.order_by("-calls", "pk"), 20).get_page(request.GET.get("page"))
     return render(request, "router/reports.html", {
         "nav": navigation(request.user), "section": "reports", "theme": theme, "rows": rows,
     })

@@ -162,6 +162,35 @@ class AccessLogPageTests(TestCase):
         self.assertContains(response, '<td class="number align-right">未知</td>', count=3, html=True)
 
 
+class ReportsPageTests(TestCase):
+    def test_model_costs_use_saved_bills_and_round_after_summing(self):
+        admin = User.objects.create_superuser("admin")
+        key, _ = issue_key(admin, "Key")
+        model = Model.objects.create(slug="demo", input_rate=100, output_rate=100)
+        Model.objects.create(slug="unused", input_rate=100, output_rate=100)
+        upstream = Upstream.objects.create(name="Mock", kind=Upstream.Kind.MOCK)
+        log_fields = {
+            "user": admin, "api_key": key, "model": model, "upstream": upstream, "source": upstream.kind,
+            "status": AccessLog.Status.SUCCESS, "elapsed_ms": 10, "input_tokens": 1, "output_tokens": 1,
+        }
+        for input_rate, output_rate in ((4, 12), (24, 24)):
+            Bill.objects.create(
+                log=AccessLog.objects.create(**log_fields), input_tokens=1, output_tokens=1,
+                input_rate=input_rate, output_rate=output_rate,
+                amount=Decimal(input_rate + output_rate) / 1_000_000,
+            )
+        AccessLog.objects.create(**log_fields)
+        self.client.force_login(admin)
+
+        response = self.client.get(reverse("reports"), {"theme": "models"})
+
+        for label in ("输入费用", "输出费用", "总费用"):
+            self.assertContains(response, f'<th scope="col" class="align-right">{label}</th>', html=True)
+        for amount in ("$0.00003", "$0.00004", "$0.00006"):
+            self.assertContains(response, f'<td class="number align-right">{amount}</td>', html=True)
+        self.assertContains(response, '<td class="number align-right">$0.00000</td>', count=3, html=True)
+
+
 class ChatGPTPlanSessionTests(SimpleTestCase):
     def test_expired_session_rotates_credentials_and_reuses_the_replacement(self):
         with TemporaryDirectory() as directory:
