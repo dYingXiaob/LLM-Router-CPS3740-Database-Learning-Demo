@@ -15,4 +15,37 @@
     <div class="detail-foot"><a href="{% url 'detail' 'logs' record.log_id %}">查看对应调用 →</a></div>
     {% endif %}
 </section>
+{% if usage_section %}
+<section class="panel detail usage-breakdown" aria-labelledby="usage-title">
+    <header>
+        <h2 id="usage-title">{{ usage_title }}</h2>
+        <p class="muted">用量占比按此{{ entity.singular }}的历史已知 Token 总量计算，费用来自已结算的模拟账单。</p>
+    </header>
+    <div class="table-scroll"><table>
+        <thead><tr>
+            <th scope="col">{{ usage_label }}</th>
+            <th scope="col" class="align-right">输入 Token</th>
+            <th scope="col" class="align-right">输出 Token</th>
+            <th scope="col" class="align-right">总 Token</th>
+            <th scope="col" class="align-right">用量占比</th>
+            <th scope="col" class="align-right">模拟费用 (USD)</th>
+        </tr></thead>
+        <tbody>
+        {% for row in usage_page %}
+        <tr>
+            <td><a href="{% url 'detail' usage_section row.related_pk %}">{{ row.label }}</a></td>
+            <td class="number align-right">{{ row.input_total }}</td>
+            <td class="number align-right">{{ row.output_total }}</td>
+            <td class="number align-right">{{ row.tokens }}</td>
+            <td class="number align-right">{% if row.share is not None %}{{ row.share|floatformat:2 }}%{% else %}—{% endif %}</td>
+            <td class="number align-right">${{ row.cost|floatformat:5 }}</td>
+        </tr>
+        {% empty %}
+        <tr><td class="empty" colspan="6">暂无调用记录。</td></tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+    {% include "router/pagination.html" with page=usage_page only %}
+</section>
+{% endif %}
 {% endblock %}

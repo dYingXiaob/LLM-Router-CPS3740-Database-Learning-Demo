@@ -191,6 +191,94 @@ class ReportsPageTests(TestCase):
         self.assertContains(response, '<td class="number align-right">$0.00000</td>', count=3, html=True)
 
 
+class DetailUsageTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.admin = User.objects.create_superuser("admin")
+        cls.member = User.objects.create_user("member", is_active=False)
+        cls.admin_key, _ = issue_key(cls.admin, "Admin key")
+        cls.member_key, _ = issue_key(cls.member, "Member key")
+        cls.model = Model.objects.create(slug="demo", input_rate=100, output_rate=100)
+        cls.other_model = Model.objects.create(slug="alternate", input_rate=100, output_rate=100, enabled=False)
+        cls.upstream = Upstream.objects.create(name="Mock", kind=Upstream.Kind.MOCK)
+
+    def setUp(self):
+        self.client.force_login(self.admin)
+
+    def log(self, key, model, input_tokens=None, output_tokens=None, *, amount=None):
+        log = AccessLog.objects.create(
+            user=key.user, api_key=key, model=model, upstream=self.upstream, source=self.upstream.kind,
+            input_tokens=input_tokens, output_tokens=output_tokens, status=AccessLog.Status.SUCCESS, elapsed_ms=10,
+        )
+        if amount is not None:
+            Bill.objects.create(
+                log=log, input_tokens=input_tokens, output_tokens=output_tokens, input_rate=3, output_rate=5,
+                amount=amount,
+            )
+
+    def test_each_detail_groups_usage_and_historical_bills_within_its_scope(self):
+        self.log(self.admin_key, self.model, 6, 4, amount="0.000038")
+        self.log(self.admin_key, self.model, 5, 5, amount="0.000040")
+        self.log(self.admin_key, self.other_model, 10)
+        self.log(self.member_key, self.model, 25, 5, amount="0.000100")
+        self.log(self.member_key, self.other_model, 50, 50)
+
+        user_url = reverse("detail", args=["users", self.admin.pk])
+        model_url = reverse("detail", args=["models", self.model.pk])
+        user_page = self.client.get(user_url)
+        model_page = self.client.get(model_url)
+
+        self.assertEqual(list(user_page.context["usage_page"]), [
+            {"related_pk": self.model.pk, "label": "demo", "input_total": 11, "output_total": 9,
+             "tokens": 20, "share": Decimal(200) / 3, "cost": Decimal("0.000078")},
+            {"related_pk": self.other_model.pk, "label": "alternate", "input_total": 10, "output_total": 0,
+             "tokens": 10, "share": Decimal(100) / 3, "cost": Decimal(0)},
+        ])
+        self.assertEqual(list(model_page.context["usage_page"]), [
+            {"related_pk": self.member.pk, "label": "member", "input_total": 25, "output_total": 5,
+             "tokens": 30, "share": Decimal(60), "cost": Decimal("0.000100")},
+            {"related_pk": self.admin.pk, "label": "admin", "input_total": 11, "output_total": 9,
+             "tokens": 20, "share": Decimal(40), "cost": Decimal("0.000078")},
+        ])
+        self.assertContains(user_page, "按模型统计用量")
+        self.assertContains(user_page, f'<a href="{model_url}">demo</a>', html=True)
+        self.assertContains(user_page, "66.67%")
+        self.assertContains(user_page, "$0.00008")
+        self.assertContains(model_page, "按用户统计用量")
+        self.assertContains(model_page, f'<a href="{user_url}">admin</a>', html=True)
+        self.assertContains(model_page, "60.00%")
+
+    def test_no_usage_and_missing_tokens_are_handled_without_granting_access(self):
+        model_url = reverse("detail", args=["models", self.model.pk])
+        self.assertContains(self.client.get(model_url), "暂无调用记录。")
+        self.log(self.admin_key, self.model)
+
+        response = self.client.get(model_url)
+        row, = response.context["usage_page"]
+        self.assertEqual((row["tokens"], row["share"], row["cost"]), (0, None, Decimal(0)))
+        self.assertContains(response, '<td class="number align-right">—</td>', html=True)
+
+        self.client.force_login(User.objects.create_user("viewer"))
+        self.assertEqual(self.client.get(model_url).status_code, 404)
+        self.assertEqual(self.client.get(reverse("detail", args=["users", self.admin.pk])).status_code, 404)
+
+    def test_page_two_uses_the_same_total_as_page_one(self):
+        for index in range(20):
+            model = Model.objects.create(slug=f"model-{index}", input_rate=1, output_rate=1)
+            self.log(self.admin_key, model, 5, 0)
+        self.log(self.admin_key, self.model, 0, 1)
+        self.log(self.admin_key, self.other_model, 0, 0)
+        url = reverse("detail", args=["users", self.admin.pk])
+
+        self.assertContains(self.client.get(url), 'href="?page=2"')
+        response = self.client.get(url, {"page": 2})
+        self.assertEqual([(row["label"], row["tokens"], row["share"]) for row in response.context["usage_page"]], [
+            ("demo", 1, Decimal(100) / 101), ("alternate", 0, Decimal(0)),
+        ])
+        self.assertContains(response, "0.99%")
+        self.assertContains(response, "0.00%")
+
+
 class ChatGPTPlanSessionTests(SimpleTestCase):
     def test_expired_session_rotates_credentials_and_reuses_the_replacement(self):
         with TemporaryDirectory() as directory:

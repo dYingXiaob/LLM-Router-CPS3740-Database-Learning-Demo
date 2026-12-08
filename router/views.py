@@ -293,6 +293,19 @@ def entity_list(request, section):
     return render(request, "router/list.html", context)
 
 
+def usage_breakdown(logs, related_field, name_field, page_number):
+    rows = list(logs.values(related_pk=F(related_field), label=F(name_field)).annotate(
+        input_total=Sum("input_tokens", default=0),
+        output_total=Sum("output_tokens", default=0),
+        cost=Sum("bill__amount", default=0),
+    ).annotate(tokens=F("input_total") + F("output_total")).order_by("-tokens", "related_pk"))
+    total_tokens = sum(row["tokens"] for row in rows)
+    page = Paginator(rows, 20).get_page(page_number)
+    for row in page:
+        row["share"] = Decimal(row["tokens"]) * 100 / total_tokens if total_tokens else None
+    return page
+
+
 @login_required
 @never_cache
 def detail(request, section, pk):
@@ -326,10 +339,25 @@ def detail(request, section, pk):
     if section == "bills":
         rows[1:1] = [("用户", record.log.user), ("模型", record.log.model), ("用量来源", record.log.get_source_display())]
     bill = getattr(record, "bill", None) if section == "logs" else None
-    return render(request, "router/detail.html", {
+    context = {
         "section": section, "entity": entity, "rows": rows, "record": record,
         "nav": navigation(request.user), "bill": bill,
-    })
+    }
+    if section == "users":
+        context.update(
+            usage_section="models", usage_title="按模型统计用量", usage_label="模型",
+            usage_page=usage_breakdown(
+                AccessLog.objects.filter(user=record), "model_id", "model__slug", request.GET.get("page"),
+            ),
+        )
+    elif section == "models":
+        context.update(
+            usage_section="users", usage_title="按用户统计用量", usage_label="用户",
+            usage_page=usage_breakdown(
+                AccessLog.objects.filter(model=record), "user_id", "user__username", request.GET.get("page"),
+            ),
+        )
+    return render(request, "router/detail.html", context)
 
 
 @login_required

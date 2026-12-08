@@ -119,6 +119,9 @@ tbody tr:hover { background: #fafcff; }
 .detail dt { color: var(--muted); margin-bottom: 6px; font-size: 12px; }
 .detail dd { margin: 0; overflow-wrap: anywhere; }
 .detail-foot { padding: 18px 25px; }
+.usage-breakdown { margin-top: 24px; }
+.usage-breakdown header { padding: 16px 17px; }
+.usage-breakdown header p { margin-top: 6px; line-height: 1.5; }
 .secret-panel { padding: 22px; }
 .secret-panel p { margin: 10px 0 18px; }
 .secret-panel .secret { max-width: 540px; display: block; margin-bottom: 16px; font-family: ui-monospace, monospace; }
