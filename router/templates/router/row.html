@@ -5,6 +5,9 @@
     <td><span class="pill {{ row.source }}">{{ row.get_source_display }}</span></td>
     <td><span class="pill {{ row.status }}"><i></i>{{ row.get_status_display }}</span></td>
     <td class="number">{{ row.input_tokens|default_if_none:"未知" }} / {{ row.output_tokens|default_if_none:"未知" }}</td>
+    {% for cost in row.billed_costs %}
+    <td class="number">{% if cost is None %}未知{% else %}${{ cost|floatformat:"-12" }}{% endif %}</td>
+    {% endfor %}
     <td class="number">{% if row.elapsed_ms != None %}{{ row.elapsed_ms }} ms{% else %}—{% endif %}</td>
     <td class="number muted">{{ row.requested_at|date:"m-d H:i:s" }}</td>
 {% elif section == 'bills' %}
@@ -12,7 +15,7 @@
     <td>{{ row.log.user }}</td><td>{{ row.log.model }}</td>
     <td><span class="pill {{ row.log.source }}">{{ row.log.get_source_display }}</span></td>
     <td class="number">{{ row.input_tokens }} / {{ row.output_tokens }}</td>
-    <td class="number">${{ row.amount|floatformat:"-12" }}</td>
+    <td class="number align-right">${{ row.amount|floatformat:4 }}</td>
     <td class="number muted">{{ row.settled_at|date:"m-d H:i:s" }}</td>
 {% elif section == 'users' %}
     <td class="row-title">{{ row.username }}</td><td>{{ row.get_role_display }}</td>
@@ -21,8 +24,8 @@
 {% elif section == 'models' %}
     <td class="row-title code">{{ row.slug }}</td>
     <td>{% include "router/enabled.html" with enabled=row.enabled %}</td>
-    <td class="number">${{ row.input_rate|floatformat:"-6" }}</td>
-    <td class="number">${{ row.output_rate|floatformat:"-6" }}</td>
+    <td class="number align-right">${{ row.input_rate|floatformat:3 }}</td>
+    <td class="number align-right">${{ row.output_rate|floatformat:3 }}</td>
 {% elif section == 'upstreams' %}
     <td class="row-title">{{ row.name }} {% if row.selected %}<span class="pill success">当前</span>{% endif %}</td>
     <td><span class="pill {{ row.kind }}">{{ row.get_kind_display }}</span></td>

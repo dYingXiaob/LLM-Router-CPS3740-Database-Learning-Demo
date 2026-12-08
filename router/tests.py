@@ -8,7 +8,8 @@ import httpx
 from asgiref.sync import async_to_sync
 from asgiref.testing import ApplicationCommunicator
 from django.db import OperationalError, connection
-from django.test import SimpleTestCase, TransactionTestCase, override_settings
+from django.test import SimpleTestCase, TestCase, TransactionTestCase, override_settings
+from django.urls import reverse
 
 from config.asgi import application
 from router.chatgpt_plan import PLAN_SCOPE, RESOURCE, TOKEN_ENDPOINT, get_access_token, read_session, write_session
@@ -130,6 +131,35 @@ class GatewayTests(TransactionTestCase):
         Model.objects.filter(pk=self.model.pk).update(input_rate=100)
         self.assertEqual(Bill.objects.get().amount, Decimal("0.000174"))
         self.assertEqual(Bill.objects.get().input_rate, Decimal("2"))
+
+
+class AccessLogPageTests(TestCase):
+    def test_costs_use_saved_bill_after_model_rates_change(self):
+        user = User.objects.create_user("member")
+        key, _ = issue_key(user, "Key")
+        model = Model.objects.create(slug="demo", input_rate="0.000001", output_rate="14")
+        upstream = Upstream.objects.create(name="Mock", kind=Upstream.Kind.MOCK)
+        fields = {
+            "user": user, "api_key": key, "model": model, "upstream": upstream, "source": upstream.kind,
+            "status": AccessLog.Status.SUCCESS, "elapsed_ms": 10,
+        }
+        log = AccessLog.objects.create(**fields, input_tokens=1, output_tokens=9, cached_tokens=1)
+        Bill.objects.create(
+            log=log, input_tokens=1, output_tokens=9, input_rate="0.000001", output_rate="14",
+            amount="0.000126000001",
+        )
+        AccessLog.objects.create(**fields, input_tokens=1, output_tokens=0)
+        Model.objects.filter(pk=model.pk).update(input_rate=2, output_rate=3)
+        self.client.force_login(user)
+        url = reverse("entity", args=["logs"])
+
+        response = self.client.get(url)
+
+        for label in ("输入费用", "输出费用", "总费用"):
+            self.assertContains(response, f'<th scope="col">{label}</th>', html=True)
+        for amount in ("$0.000000000001", "$0.000126000000", "$0.000126000001"):
+            self.assertContains(response, f'<td class="number">{amount}</td>', html=True)
+        self.assertContains(response, '<td class="number">未知</td>', count=3, html=True)
 
 
 class ChatGPTPlanSessionTests(SimpleTestCase):

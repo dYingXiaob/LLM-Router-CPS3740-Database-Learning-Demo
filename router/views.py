@@ -30,15 +30,20 @@ class Entity:
     search: tuple = ()
     create_form: type | None = None
     edit_form: type | None = None
+    right_aligned_columns: tuple[int, ...] = ()
 
 
 ENTITIES = {
-    "logs": Entity("访问日志", "调用记录", AccessLog, ("请求编号", "用户", "模型", "来源", "状态", "Token 入 / 出", "耗时", "请求时间")),
-    "bills": Entity("模拟账单", "模拟账单", Bill, ("请求编号", "用户", "模型", "来源", "Token 入 / 出", "模拟金额 (USD)", "结算时间")),
+    "logs": Entity("访问日志", "调用记录", AccessLog, (
+        "请求编号", "用户", "模型", "来源", "状态", "Token 入 / 出", "输入费用", "输出费用", "总费用", "耗时", "请求时间",
+    )),
+    "bills": Entity("模拟账单", "模拟账单", Bill, (
+        "请求编号", "用户", "模型", "来源", "Token 入 / 出", "模拟金额 (USD)", "结算时间",
+    ), right_aligned_columns=(6,)),
     "users": Entity("用户", "用户", User, ("用户名", "角色", "状态", "注册时间"),
                     ("username",), forms.AdminUserCreationForm, forms.UserEditForm),
     "models": Entity("模型", "模型", Model, ("模型标识", "状态", "输入费率 / 百万", "输出费率 / 百万"),
-                     ("slug",), forms.ModelForm, forms.ModelForm),
+                     ("slug",), forms.ModelForm, forms.ModelForm, right_aligned_columns=(3, 4)),
     "upstreams": Entity("上游账号", "上游账号", Upstream, ("上游名称", "类型", "状态", "模拟场景", "凭证变量"),
                         ("name",), forms.UpstreamForm, forms.UpstreamForm),
     "keys": Entity("API 密钥", "API 密钥", ApiKey, ("名称", "用户", "显示前缀", "状态", "签发时间"),
@@ -96,7 +101,7 @@ def entity_for(request, section):
 def records_for(request, section, entity):
     records = entity.model.objects.order_by("-pk")
     relations = {
-        "logs": ("user", "model", "api_key", "upstream"),
+        "logs": ("user", "model", "api_key", "upstream", "bill"),
         "bills": ("log__user", "log__model"),
         "keys": ("user",),
     }
@@ -319,7 +324,7 @@ def detail(request, section, pk):
         rows.append((label, value))
     if section == "bills":
         rows[1:1] = [("用户", record.log.user), ("模型", record.log.model), ("用量来源", record.log.get_source_display())]
-    bill = Bill.objects.filter(log=record).first() if section == "logs" else None
+    bill = getattr(record, "bill", None) if section == "logs" else None
     return render(request, "router/detail.html", {
         "section": section, "entity": entity, "rows": rows, "record": record,
         "nav": navigation(request.user), "bill": bill,

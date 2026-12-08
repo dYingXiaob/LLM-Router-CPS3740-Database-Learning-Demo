@@ -8,10 +8,18 @@
 </nav>
 <section class="panel records">
     <div class="table-scroll"><table>
-        <thead><tr><th scope="col">{% if theme == 'users' %}用户{% else %}模型{% endif %}</th><th scope="col">请求次数</th><th scope="col">输入 Token</th><th scope="col">输出 Token</th>{% if theme == 'users' %}<th scope="col">模拟金额 (USD)</th>{% endif %}</tr></thead>
+        <thead><tr>
+            <th scope="col">{% if theme == 'users' %}用户{% else %}模型{% endif %}</th>
+            <th scope="col">请求次数</th><th scope="col">输入 Token</th><th scope="col">输出 Token</th>
+            {% if theme == 'users' %}<th scope="col" class="align-right">模拟金额 (USD)</th>{% endif %}
+        </tr></thead>
         <tbody>
         {% for row in rows %}
-        <tr><td><a href="{% url 'detail' theme row.pk %}">{{ row }}</a></td><td class="number">{{ row.calls }}</td><td class="number">{{ row.input_total }}</td><td class="number">{{ row.output_total }}</td>{% if theme == 'users' %}<td class="number">${{ row.cost|floatformat:"-12" }}</td>{% endif %}</tr>
+        <tr>
+            <td><a href="{% url 'detail' theme row.pk %}">{{ row }}</a></td>
+            <td class="number">{{ row.calls }}</td><td class="number">{{ row.input_total }}</td><td class="number">{{ row.output_total }}</td>
+            {% if theme == 'users' %}<td class="number align-right">${{ row.cost|floatformat:4 }}</td>{% endif %}
+        </tr>
         {% empty %}
         <tr><td class="empty" colspan="5">暂时没有记录。</td></tr>
         {% endfor %}

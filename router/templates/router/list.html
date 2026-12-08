@@ -4,7 +4,7 @@
 <div class="page-head">
     <div>
         <h1>{{ entity.title }}</h1>
-        {% if section == 'logs' %}<p>查询每次转发的请求状态、耗时与 Token 用量。</p>{% endif %}
+        {% if section == 'logs' %}<p>查询每次转发的请求状态、耗时与 Token 用量。费用以请求对应的模拟账单为准（USD）。</p>{% endif %}
         {% if section == 'bills' %}<p>按请求结算的 Token 用量与课程演示费用。</p>{% endif %}
         {% if section == 'keys' and not request.user.is_staff %}<p>签发密钥后，可在 Codex CLI 连接中转站。</p>{% endif %}
     </div>
@@ -38,7 +38,12 @@
     {% if filter_form.non_field_errors %}{{ filter_form.non_field_errors }}{% endif %}
     <div class="table-scroll">
         <table>
-            <thead><tr>{% for heading in entity.headers %}<th scope="col">{{ heading }}</th>{% endfor %}<th scope="col" class="actions-heading">操作</th></tr></thead>
+            <thead><tr>
+                {% for heading in entity.headers %}
+                <th scope="col"{% if forloop.counter in entity.right_aligned_columns %} class="align-right"{% endif %}>{{ heading }}</th>
+                {% endfor %}
+                <th scope="col" class="actions-heading">操作</th>
+            </tr></thead>
             <tbody>
                 {% if mode == 'create' and edit_form %}
                 <tr id="inline-new" class="inline-editor"><td colspan="20">{% include "router/inline_form.html" %}</td></tr>

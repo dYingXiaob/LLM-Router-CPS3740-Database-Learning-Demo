@@ -185,6 +185,15 @@ class AccessLog(models.Model):
             ),
         ]
 
+    @property
+    def billed_costs(self):
+        bill = getattr(self, "bill", None)
+        if bill is None:
+            return None, None, None
+        input_cost = bill.input_tokens * bill.input_rate / 1_000_000
+        output_cost = bill.output_tokens * bill.output_rate / 1_000_000
+        return input_cost, output_cost, bill.amount
+
 
 class Bill(models.Model):
     log = models.OneToOneField(AccessLog, on_delete=models.PROTECT)
