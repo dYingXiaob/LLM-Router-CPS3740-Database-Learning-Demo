@@ -62,7 +62,7 @@ ssh -o ExitOnForwardFailure=yes -L 1455:127.0.0.1:1455 ubuntu@foxtrot.priestamiy
 2. 将 [Codex 配置](deploy/codex-provider.toml) 保存为本机 `~/.codex/llm-router.config.toml`，核对 `base_url` 为部署的 HTTPS 地址加 `/v1`。在当前 shell 设置 `ROUTER_API_KEY`，然后运行下方命令。新部署默认启用模拟上游，可用 `-m gpt-5.2` 联调。东京演示站的订阅配置使用 `gpt-6.2-sol`。
 3. 管理员登录直接进入「访问日志」查询主页。在「上游账号」确认个人 ChatGPT 订阅或 OpenAI API 项目上游已配置并设为当前上游，再用对应的模型运行 CLI。根据请求时间和状态找出记录，打开详情查看完整请求编号、来源、Token 和对应账单。普通用户登录可查看自己的日志和账单。
 4. 选回「本地模拟」，通过行内编辑切换到超时、上游报错、慢速流。慢速流发出首段文本后停顿约 8 秒，其间按 Ctrl+C。用日志核对四种结果。恢复成功场景后，可以切回已授权的个人订阅上游。
-5. 展示实体列表、详情和行内操作。「统计报表」包含用户用量与费用、模型用量与请求次数。以上面的 SQL 命令演示预置查询、两个视图、游标过程和触发器。
+5. 展示实体列表、详情和行内操作。在侧栏「用量分析」下打开「用户用量」和「模型用量」。以上面的 SQL 命令演示预置查询、两个视图、游标过程和触发器。
 
 ```bash
 codex exec --profile llm-router --ephemeral --skip-git-repo-check 'Reply with a one-line greeting.'

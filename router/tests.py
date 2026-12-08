@@ -182,13 +182,33 @@ class ReportsPageTests(TestCase):
         AccessLog.objects.create(**log_fields)
         self.client.force_login(admin)
 
-        response = self.client.get(reverse("reports"), {"theme": "models"})
+        response = self.client.get(reverse("usage-models"))
 
         for label in ("输入费用", "输出费用", "总费用"):
             self.assertContains(response, f'<th scope="col" class="align-right">{label}</th>', html=True)
         for amount in ("$0.00003", "$0.00004", "$0.00006"):
             self.assertContains(response, f'<td class="number align-right">{amount}</td>', html=True)
         self.assertContains(response, '<td class="number align-right">$0.00000</td>', count=3, html=True)
+
+    def test_usage_pages_have_separate_sidebar_entries_and_legacy_urls_redirect(self):
+        self.client.force_login(User.objects.create_superuser("admin"))
+        for theme, title in (("users", "用户用量"), ("models", "模型用量")):
+            with self.subTest(theme=theme):
+                url = reverse(f"usage-{theme}")
+                response = self.client.get(url)
+                self.assertContains(response, f"<h1>{title}</h1>", html=True)
+                self.assertContains(response, f'href="{url}" aria-current="page"')
+                self.assertContains(response, '<div class="nav-label separated">用量分析</div>', html=True)
+                self.assertNotContains(response, "统计报表")
+                self.assertRedirects(self.client.get(reverse("reports"), {"theme": theme, "page": 2}), f"{url}?page=2")
+        self.assertRedirects(self.client.get(reverse("reports")), reverse("usage-users"))
+        self.assertEqual(self.client.get(reverse("reports"), {"theme": "unknown"}).status_code, 404)
+
+    def test_usage_pages_remain_staff_only(self):
+        self.client.force_login(User.objects.create_user("member"))
+        for name in ("usage-users", "usage-models", "reports"):
+            with self.subTest(name=name):
+                self.assertEqual(self.client.get(reverse(name)).status_code, 403)
 
 
 class DetailUsageTests(TestCase):
@@ -215,6 +235,7 @@ class DetailUsageTests(TestCase):
                 log=log, input_tokens=input_tokens, output_tokens=output_tokens, input_rate=3, output_rate=5,
                 amount=amount,
             )
+        return log
 
     def test_each_detail_groups_usage_and_historical_bills_within_its_scope(self):
         self.log(self.admin_key, self.model, 6, 4, amount="0.000038")
@@ -277,6 +298,18 @@ class DetailUsageTests(TestCase):
         ])
         self.assertContains(response, "0.99%")
         self.assertContains(response, "0.00%")
+
+    def test_all_details_load_the_shared_back_link_with_a_list_fallback(self):
+        log = self.log(self.admin_key, self.model, 6, 4, amount="0.000038")
+        for section, record in (
+            ("users", self.admin), ("models", self.model), ("upstreams", self.upstream),
+            ("keys", self.admin_key), ("logs", log), ("bills", log.bill),
+        ):
+            with self.subTest(section=section):
+                response = self.client.get(reverse("detail", args=[section, record.pk]))
+                fallback = reverse("entity", args=[section])
+                self.assertContains(response, f'<a class="back" id="detail-back" href="{fallback}">← 返回上一页</a>', html=True)
+                self.assertContains(response, '<script type="module" src="/static/router/detail-back.js"></script>', html=True)
 
 
 class ChatGPTPlanSessionTests(SimpleTestCase):

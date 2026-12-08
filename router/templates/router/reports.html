@@ -1,11 +1,7 @@
 {% extends "router/base.html" %}
-{% block title %}统计报表 · LLM Router{% endblock %}
+{% block title %}{{ title }} · LLM Router{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>统计报表</h1><p>汇总访问次数、已知 Token 用量和已结算费用。</p></div></div>
-<nav class="tabs" aria-label="报表主题">
-    <a href="?theme=users" {% if theme == 'users' %}aria-current="page"{% endif %}>用户用量与费用</a>
-    <a href="?theme=models" {% if theme == 'models' %}aria-current="page"{% endif %}>模型用量与请求次数</a>
-</nav>
+<div class="page-head"><div><h1>{{ title }}</h1><p>汇总访问次数、已知 Token 用量和已结算费用。</p></div></div>
 <section class="panel records">
     <div class="table-scroll"><table>
         <thead><tr>
@@ -35,6 +31,6 @@
         {% endfor %}
         </tbody>
     </table></div>
-    {% if theme == 'users' %}{% include "router/pagination.html" with page=rows query="theme=users" %}{% else %}{% include "router/pagination.html" with page=rows query="theme=models" %}{% endif %}
+    {% include "router/pagination.html" with page=rows only %}
 </section>
 {% endblock %}

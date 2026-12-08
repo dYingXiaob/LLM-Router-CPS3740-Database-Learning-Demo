@@ -20,7 +20,8 @@
             {% endfor %}
             {% if request.user.is_staff %}
             <div class="nav-label separated">用量分析</div>
-            <a href="{% url 'reports' %}" {% if section == 'reports' %}aria-current="page"{% endif %}><span class="nav-icon chart" aria-hidden="true"></span>统计报表</a>
+            <a href="{% url 'usage-users' %}" {% if section == 'usage-users' %}aria-current="page"{% endif %}><span class="nav-icon chart" aria-hidden="true"></span>用户用量</a>
+            <a href="{% url 'usage-models' %}" {% if section == 'usage-models' %}aria-current="page"{% endif %}><span class="nav-icon chart" aria-hidden="true"></span>模型用量</a>
             {% endif %}
         </nav>
         <div class="sidebar-footer"><span class="small-dot"></span> Responses API</div>

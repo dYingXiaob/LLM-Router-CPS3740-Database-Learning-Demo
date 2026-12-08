@@ -53,8 +53,9 @@ ENTITIES = {
 
 ICONS = {
     "logs": "activity", "bills": "receipt", "users": "users", "models": "layers",
-    "upstreams": "server", "keys": "key", "reports": "chart",
+    "upstreams": "server", "keys": "key",
 }
+USAGE_TITLES = {"users": "用户用量", "models": "模型用量"}
 
 
 class SignIn(LoginView):
@@ -365,9 +366,18 @@ def detail(request, section, pk):
 def reports(request):
     if not request.user.is_staff:
         raise PermissionDenied
-    theme = request.GET.get("theme", "users")
-    if theme not in {"users", "models"}:
+    params = request.GET.copy()
+    theme = params.pop("theme", ["users"])[-1]
+    if theme not in USAGE_TITLES:
         raise Http404
+    return redirect(reverse(f"usage-{theme}", query=params))
+
+
+@login_required
+@never_cache
+def usage_report(request, theme):
+    if not request.user.is_staff:
+        raise PermissionDenied
     source = User if theme == "users" else Model
     rows = source.objects.annotate(
         calls=Count("accesslog"), metered=Count("accesslog__input_tokens"),
@@ -386,5 +396,6 @@ def reports(request):
         )
     rows = Paginator(rows.order_by("-calls", "pk"), 20).get_page(request.GET.get("page"))
     return render(request, "router/reports.html", {
-        "nav": navigation(request.user), "section": "reports", "theme": theme, "rows": rows,
+        "nav": navigation(request.user), "section": f"usage-{theme}", "theme": theme,
+        "title": USAGE_TITLES[theme], "rows": rows,
     })

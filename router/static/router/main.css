@@ -125,9 +125,6 @@ tbody tr:hover { background: #fafcff; }
 .secret-panel { padding: 22px; }
 .secret-panel p { margin: 10px 0 18px; }
 .secret-panel .secret { max-width: 540px; display: block; margin-bottom: 16px; font-family: ui-monospace, monospace; }
-.tabs { display: flex; gap: 8px; margin-bottom: 14px; }
-.tabs a { padding: 9px 12px; border-radius: 7px; background: #ebeff7; color: var(--muted); font-weight: 620; }
-.tabs a[aria-current] { background: #e4edff; color: var(--brand-dark); }
 .auth { min-height: 100vh; display: grid; align-content: center; justify-items: center; gap: 22px; padding: 25px 16px; }
 .auth .brand small { color: var(--muted); }
 .auth-card { padding: 26px; width: min(100%, 420px); }

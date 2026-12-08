@@ -1,7 +1,8 @@
 {% extends "router/base.html" %}
+{% load static %}
 {% block title %}{{ entity.singular }}详情 · LLM Router{% endblock %}
 {% block content %}
-<a class="back" href="{% url 'entity' section %}">← {{ entity.title }}</a>
+<a class="back" id="detail-back" href="{% url 'entity' section %}">← 返回上一页</a>
 <div class="page-head"><h1>{{ entity.singular }}详情</h1>
     {% if request.user.is_staff and entity.edit_form %}
     <a class="button" href="{% url 'entity' section %}?mode=edit&amp;pk={{ record.pk }}#record-{{ record.pk }}">编辑记录</a>
@@ -48,4 +49,5 @@
     {% include "router/pagination.html" with page=usage_page only %}
 </section>
 {% endif %}
+<script type="module" src="{% static 'router/detail-back.js' %}"></script>
 {% endblock %}
