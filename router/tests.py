@@ -7,6 +7,7 @@ from unittest.mock import patch
 import httpx
 from asgiref.sync import async_to_sync
 from asgiref.testing import ApplicationCommunicator
+from django.db import OperationalError, connection
 from django.test import SimpleTestCase, TransactionTestCase, override_settings
 
 from config.asgi import application
@@ -46,6 +47,33 @@ class GatewayTests(TransactionTestCase):
                 break
         await request.wait(timeout=3)
         return start["status"], bytes(wire)
+
+    def test_mock_stream_saves_usage_after_mysql_disconnect_during_finalization(self):
+        create_bill = Bill.objects.create
+
+        def create_after_disconnect(**fields):
+            if create.call_count == 1:
+                raise OperationalError(4031, "The connection expired while idle.")
+            db_connection.close.assert_called_once_with()
+            return create_bill(**fields)
+
+        with (
+            patch("router.gateway.connection", wraps=connection, vendor="mysql") as db_connection,
+            patch.object(Bill.objects, "create", side_effect=create_after_disconnect) as create,
+        ):
+            status, body = async_to_sync(self.send_request)(self.member_key)
+
+        self.assertEqual(status, 200)
+        self.assertIn(b"response.completed", body)
+        self.assertEqual(create.call_count, 2)
+        self.assertEqual(db_connection.close.call_count, 2)
+        log = AccessLog.objects.get()
+        self.assertEqual(log.status, AccessLog.Status.SUCCESS)
+        self.assertIsNotNone(log.elapsed_ms)
+        self.assertEqual((log.input_tokens, log.output_tokens, log.cached_tokens), (24, 9, 4))
+        bill = Bill.objects.get()
+        self.assertEqual(bill.log_id, log.pk)
+        self.assertEqual((bill.input_tokens, bill.output_tokens), (24, 9))
 
     def test_slow_stream_cancellation_preserves_unknown_usage(self):
         self.mock.scenario = Upstream.Scenario.SLOW

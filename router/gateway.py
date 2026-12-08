@@ -12,7 +12,7 @@ import httpx
 from asgiref.sync import sync_to_async
 from django.conf import settings
 from django.core.exceptions import RequestDataTooBig
-from django.db import transaction
+from django.db import OperationalError, close_old_connections, connection, transaction
 from django.http import JsonResponse, StreamingHttpResponse
 from django.views.decorators.csrf import csrf_exempt
 
@@ -21,6 +21,7 @@ from .models import AccessLog, ApiKey, Bill, Model, Upstream, User, credential_p
 
 OPENAI_RESPONSES = "https://api.openai.com/v1/responses"
 TOKEN_LIMIT = 2**31 - 1
+MYSQL_DISCONNECT_CODES = {2006, 2013, 4031}
 
 
 def key_digest(secret):
@@ -129,6 +130,24 @@ def finish_call(call, status, elapsed, usage):
         )
 
 
+def save_call_result(call, status, elapsed, usage):
+    # This worker runs after Django's request connection cleanup.
+    close_old_connections()
+    for attempt in range(2):
+        try:
+            return finish_call(call, status, elapsed, usage)
+        except OperationalError as error:
+            if (
+                attempt
+                or connection.vendor != "mysql"
+                or not error.args
+                or error.args[0] not in MYSQL_DISCONNECT_CODES
+            ):
+                raise
+        finally:
+            connection.close()
+
+
 class Exchange:
     def __init__(self):
         self.started = time.monotonic()
@@ -155,7 +174,7 @@ class Exchange:
         except ApiProblem:
             return
         status = AccessLog.Status.DISCONNECTED if self.disconnected and not self.sent else self.status
-        await sync_to_async(finish_call)(call, status, elapsed, self.usage)
+        await sync_to_async(save_call_result)(call, status, elapsed, self.usage)
 
 
 class GatewayLifecycle:
