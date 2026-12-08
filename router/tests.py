@@ -137,7 +137,7 @@ class AccessLogPageTests(TestCase):
     def test_costs_use_saved_bill_after_model_rates_change(self):
         user = User.objects.create_user("member")
         key, _ = issue_key(user, "Key")
-        model = Model.objects.create(slug="demo", input_rate="0.000001", output_rate="14")
+        model = Model.objects.create(slug="demo", input_rate="30.123456", output_rate="14")
         upstream = Upstream.objects.create(name="Mock", kind=Upstream.Kind.MOCK)
         fields = {
             "user": user, "api_key": key, "model": model, "upstream": upstream, "source": upstream.kind,
@@ -145,8 +145,8 @@ class AccessLogPageTests(TestCase):
         }
         log = AccessLog.objects.create(**fields, input_tokens=1, output_tokens=9, cached_tokens=1)
         Bill.objects.create(
-            log=log, input_tokens=1, output_tokens=9, input_rate="0.000001", output_rate="14",
-            amount="0.000126000001",
+            log=log, input_tokens=1, output_tokens=9, input_rate="30.123456", output_rate="14",
+            amount="0.000156123456",
         )
         AccessLog.objects.create(**fields, input_tokens=1, output_tokens=0)
         Model.objects.filter(pk=model.pk).update(input_rate=2, output_rate=3)
@@ -156,10 +156,10 @@ class AccessLogPageTests(TestCase):
         response = self.client.get(url)
 
         for label in ("输入费用", "输出费用", "总费用"):
-            self.assertContains(response, f'<th scope="col">{label}</th>', html=True)
-        for amount in ("$0.000000000001", "$0.000126000000", "$0.000126000001"):
-            self.assertContains(response, f'<td class="number">{amount}</td>', html=True)
-        self.assertContains(response, '<td class="number">未知</td>', count=3, html=True)
+            self.assertContains(response, f'<th scope="col" class="align-right">{label}</th>', html=True)
+        for amount in ("$0.00003", "$0.00013", "$0.00016"):
+            self.assertContains(response, f'<td class="number align-right">{amount}</td>', html=True)
+        self.assertContains(response, '<td class="number align-right">未知</td>', count=3, html=True)
 
 
 class ChatGPTPlanSessionTests(SimpleTestCase):

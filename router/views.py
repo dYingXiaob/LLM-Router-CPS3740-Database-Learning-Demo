@@ -36,7 +36,7 @@ class Entity:
 ENTITIES = {
     "logs": Entity("访问日志", "调用记录", AccessLog, (
         "请求编号", "用户", "模型", "来源", "状态", "Token 入 / 出", "输入费用", "输出费用", "总费用", "耗时", "请求时间",
-    )),
+    ), right_aligned_columns=(7, 8, 9)),
     "bills": Entity("模拟账单", "模拟账单", Bill, (
         "请求编号", "用户", "模型", "来源", "Token 入 / 出", "模拟金额 (USD)", "结算时间",
     ), right_aligned_columns=(6,)),

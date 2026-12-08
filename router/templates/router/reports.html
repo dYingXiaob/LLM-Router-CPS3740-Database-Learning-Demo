@@ -18,7 +18,7 @@
         <tr>
             <td><a href="{% url 'detail' theme row.pk %}">{{ row }}</a></td>
             <td class="number">{{ row.calls }}</td><td class="number">{{ row.input_total }}</td><td class="number">{{ row.output_total }}</td>
-            {% if theme == 'users' %}<td class="number align-right">${{ row.cost|floatformat:4 }}</td>{% endif %}
+            {% if theme == 'users' %}<td class="number align-right">${{ row.cost|floatformat:5 }}</td>{% endif %}
         </tr>
         {% empty %}
         <tr><td class="empty" colspan="5">暂时没有记录。</td></tr>
